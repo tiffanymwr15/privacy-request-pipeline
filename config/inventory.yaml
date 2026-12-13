@@ -1,0 +1,158 @@
+# Data inventory for Fabledesk, a fictional B2B help-desk product.
+# The files under data/synthetic/ are the only records the connectors may read.
+# They are fixtures, not production connectors.
+
+company:
+  name: Fabledesk
+  description: "Fictional B2B help-desk product. Synthetic data only."
+  verification:
+    method: email_plus_account_number
+    account_detail: account_number
+    note: "Access and deletion require the email on the account plus the Fabledesk account number (FD-#####). Opt-out of sale/sharing does not. Opt-out uses the email only, which is enough to find the sale and share flags."
+
+matching_keys:
+  - email
+  - account_number
+
+demo_subject:
+  name: "Alex Rivera (synthetic)"
+  email: alex.rivera@fabledesk.example
+  account_number: FD-10042
+  note: "Present in all four stores. Use this person for discovery tests."
+
+processors:
+  - id: parchment_mail
+    name: Parchment Mail
+    role: processor
+    purpose: "Send ticket mail and request letters the account asked to receive."
+  - id: lantern_metrics
+    name: Lantern Metrics
+    role: processor
+    purpose: "Count product events so Fabledesk can see which inbox features are used."
+  - id: quill_archive
+    name: Quill Archive
+    role: processor
+    purpose: "Store support ticket text for the life of the ticket retention rule."
+  - id: cedar_ads
+    name: Cedar Ads
+    role: sale_or_share
+    purpose: "Receive marketing-list emails for advertising when the person has not opted out of sale or sharing."
+
+stores:
+  - id: users
+    name: Account directory
+    sensitivity: account
+    file: data/synthetic/users.csv
+    format: csv
+    system_stood_in_for: "The Fabledesk account database"
+    matching_keys: [email, account_number]
+    categories:
+      - id: identifiers
+        examples: "Name, email, account number"
+      - id: commercial_information
+        examples: "Subscription plan"
+      - id: account_security
+        examples: "Fraud-signal flag"
+    purposes:
+      - "Provide the help-desk service and authenticate the account."
+      - "Keep a fraud-signal flag so the security team can challenge a suspicious login."
+    sources:
+      - "The customer, at signup."
+      - "Fabledesk security tooling, for the fraud-signal flag only."
+    recipients: [parchment_mail]
+    retention: "Fabledesk policy: keep the account for the life of the subscription, then 30 days, unless an exemption rule keeps a field longer. The 30 days are a company rule, not a statute."
+    columns:
+      - account_number
+      - name
+      - email
+      - created_on
+      - region
+      - plan
+      - sale_opt_out
+      - share_opt_out
+      - marketing_opt_in
+      - fraud_signal
+      - status
+
+  - id: analytics
+    name: Product analytics
+    sensitivity: usage
+    file: data/synthetic/analytics_events.json
+    format: json
+    record_list_key: events
+    system_stood_in_for: "The product event stream"
+    matching_keys: [email, account_number]
+    categories:
+      - id: internet_activity
+        examples: "Event name, time, and the in-product page"
+    purposes:
+      - "Measure which inbox features are used so the product team can fix them."
+    sources:
+      - "The product, when someone on the account uses the inbox."
+    recipients: [lantern_metrics]
+    retention: "Fabledesk policy: keep product events for 14 months from the event time. That window is a company rule, not a statute."
+    columns:
+      - event_id
+      - account_number
+      - email
+      - occurred_at
+      - event_name
+      - page
+
+  - id: tickets
+    name: Support tickets
+    sensitivity: support_content
+    file: data/synthetic/support_tickets.csv
+    format: csv
+    system_stood_in_for: "The ticket desk"
+    matching_keys: [email, account_number]
+    categories:
+      - id: customer_support
+        examples: "Ticket subject and body, opened and closed dates, status"
+    purposes:
+      - "Work the customer's support request to completion."
+      - "Keep a closed ticket long enough to see repeat problems."
+    sources:
+      - "The customer, in the ticket text."
+      - "Fabledesk staff, in the status and close date."
+    recipients: [quill_archive, parchment_mail]
+    retention: "Fabledesk policy: keep a ticket until the request is done, then 24 months after close. An open ticket stays for the life of that service request. Both numbers are company rules, not statutes."
+    columns:
+      - ticket_id
+      - account_number
+      - email
+      - opened_on
+      - closed_on
+      - status
+      - subject
+      - body
+
+  - id: marketing
+    name: Marketing list
+    sensitivity: marketing
+    file: data/synthetic/marketing_list.csv
+    format: csv
+    system_stood_in_for: "The mailing and advertising list"
+    matching_keys: [email, account_number]
+    categories:
+      - id: identifiers
+        examples: "Name and email"
+      - id: marketing_preferences
+        examples: "Channel, sale eligibility, share eligibility, suppression"
+    purposes:
+      - "Send product mail a person subscribed to."
+      - "Share the email with Cedar Ads when sale and share flags allow it."
+    sources:
+      - "The person, via a signup form or an in-product opt-in."
+    recipients: [parchment_mail, cedar_ads]
+    retention: "Fabledesk policy: keep a list row until the person is suppressed, or for 3 years after the last signup date, whichever comes first. Those limits are company rules, not statutes."
+    columns:
+      - list_id
+      - email
+      - account_number
+      - name
+      - subscribed_on
+      - channel
+      - sale_eligible
+      - share_eligible
+      - suppressed

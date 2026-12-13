@@ -1,0 +1,208 @@
+# Deadline rules for Fabledesk. deadlines.py reads this file.
+# Do not hard-code these amounts in the engine.
+#
+# Counting choices:
+#
+# Receipt date. The calendar date of received_at in display_timezone.
+# Stored timestamps stay in UTC. A late UTC evening that is still the
+# prior evening in America/New_York uses the New York date.
+#
+# Day 0. The receipt date is day 0. "N days after receipt" means the
+# deadline is the receipt date plus N days. A response on that date is
+# on time. The next day is late. The same rule is used for calendar days
+# and for business days.
+#
+# Why day 0 for CCPA. 11 CCR § 7021(b) says respond no later than 45
+# calendar days after receipt, and that the 45-day period begins on the
+# day the request is received, regardless of verification. It does not
+# say the receipt day is day 1 of the 45. This file treats "begins on
+# the day received" as the instruction to start at receipt rather than
+# at verification, and counts 45 calendar days after that date.
+# Cal. Civ. Proc. Code § 12 (exclude the first day, include the last) is
+# the general civil counting rule this lines up with. It is not a CCPA
+# section. Weekends count. Calendar-day deadlines are not moved off
+# weekends or holidays.
+#
+# Business days. Monday through Friday, excluding config/holidays.yaml.
+# Dates marked company_closure there do not count as holidays here.
+# Count N business days after the receipt date.
+#
+# GDPR month. Corresponding calendar date N months later. If that day
+# does not exist, use the last day of the month. That method is the UK
+# ICO operational reading. It is guidance, not EU statutory text.
+# Article 12 does not say to move a due date off a weekend. The ICO
+# does. adjust_to_next_working_day defaults to false for that reason.
+#
+# Verification. verified_at is not an input to the math. CCPA says
+# verification does not extend the 45 days. The GDPR default here is
+# also clock-from-receipt (Art. 12(3)), not the ICO practice of starting
+# when identity information arrives.
+
+display_timezone: America/New_York
+
+jurisdictions:
+  gdpr:
+    citation: "Regulation (EU) 2016/679, Article 12(3) and Article 12(4)"
+    citation_url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679"
+    guidance: "UK ICO corresponding-calendar-date method. This is UK GDPR guidance, not EU law."
+    guidance_url: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/right-of-access/what-should-we-consider-when-responding-to-a-request/"
+    clock_starts: receipt
+    verification_pauses_clock: false
+    adjust_to_next_working_day: false
+    requests:
+      access:
+        kind: calendar_month
+        amount: 1
+        extension_amount: 2
+        notice_within: 1
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "GDPR Art. 15, timed by Art. 12(3) and Art. 12(4)"
+        note: "One month from the receipt date. An extension is two further months, so the extended due date is three calendar months from the receipt date, not one month plus 60 days. Notice of the extension is due within the first month."
+      deletion:
+        kind: calendar_month
+        amount: 1
+        extension_amount: 2
+        notice_within: 1
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "GDPR Art. 17, timed by Art. 12(3) and Art. 12(4)"
+        note: "Same Art. 12 clock as access."
+      opt_out:
+        kind: calendar_month
+        amount: 1
+        extension_amount: 2
+        notice_within: 1
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "GDPR Art. 21 objection, timed by Art. 12(3)"
+        note: "The GDPR has no CCPA-style 15-business-day sale opt-out. Fabledesk times an opt-out filed under GDPR as an Art. 21 objection."
+      correction:
+        kind: calendar_month
+        amount: 1
+        extension_amount: 2
+        notice_within: 1
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "GDPR Art. 16, timed by Art. 12(3)"
+        note: "Clock only. The correction workflow is a later milestone."
+      portability:
+        kind: calendar_month
+        amount: 1
+        extension_amount: 2
+        notice_within: 1
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "GDPR Art. 20, timed by Art. 12(3)"
+        note: "Clock only. The portability workflow is a later milestone. Access packages are meant to stay machine-readable so this stays a small add."
+
+  ccpa_cpra:
+    citation: "Cal. Civ. Code § 1798.130(a)(2)(A); Cal. Civ. Code § 1798.145(h); 11 CCR § 7021; 11 CCR § 7026"
+    citation_url: "https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf"
+    statute_url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.130."
+    guidance: "CPPA regulations effective 1 January 2026, as posted by the agency. The day-0 counting choice is documented in the header of this file."
+    guidance_url: "https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf"
+    clock_starts: receipt
+    verification_pauses_clock: false
+    adjust_to_next_working_day: false
+    requests:
+      access:
+        kind: calendar_days
+        amount: 45
+        extension_amount: 45
+        notice_within: 45
+        statutory_ack_business_days: 10
+        deemed_refusal_on_miss: false
+        basis: "11 CCR § 7021(a) and § 7021(b); Cal. Civ. Code § 1798.130(a)(2)(A)"
+        note: "Confirm receipt within 10 business days unless the request is already granted or denied. Respond within 45 calendar days. One extension of 45 calendar days, 90 from receipt, and only if notice with the reason goes out within the first 45 days. Verification does not move the clock."
+      deletion:
+        kind: calendar_days
+        amount: 45
+        extension_amount: 45
+        notice_within: 45
+        statutory_ack_business_days: 10
+        deemed_refusal_on_miss: false
+        basis: "11 CCR § 7021(a) and § 7021(b); Cal. Civ. Code § 1798.130(a)(2)(A); Cal. Civ. Code § 1798.145(h)"
+        note: "Same know/delete/correct clock as access. Section 1798.145(h) reaches the same 90-day ceiling and requires notice within 45 days."
+      correction:
+        kind: calendar_days
+        amount: 45
+        extension_amount: 45
+        notice_within: 45
+        statutory_ack_business_days: 10
+        deemed_refusal_on_miss: false
+        basis: "11 CCR § 7021(a) and § 7021(b); Cal. Civ. Code § 1798.106"
+        note: "Same clock as know and delete. The correction workflow is a later milestone."
+      portability:
+        kind: calendar_days
+        amount: 45
+        extension_amount: 45
+        notice_within: 45
+        statutory_ack_business_days: 10
+        deemed_refusal_on_miss: false
+        basis: "No separate CCPA/CPRA portability clock. Reserved type, timed like a request to know."
+        note: "CCPA/CPRA has a right to know specific pieces, not a GDPR Art. 20 portability right. The type is reserved so a later milestone can accept it without a second clock. It uses the know/delete/correct timeline."
+      opt_out:
+        kind: business_days
+        amount: 15
+        extension_amount: null
+        notice_within: null
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "11 CCR § 7026(d) and § 7026(f)(1)"
+        note: "A verifiable consumer request is not required. Stop selling or sharing as soon as feasibly possible, and no later than 15 business days from receipt. Section 7026(f)(1) does not provide the 45-day extension used for know, delete, and correct. The § 7021(a) 10-business-day confirmation is not this clock. The internal SLO still sets an acknowledgment target."
+
+  pipeda:
+    citation: "PIPEDA s. 8(3), s. 8(4), s. 8(5), and s. 8(7)"
+    citation_url: "https://laws-lois.justice.gc.ca/eng/acts/P-8.6/section-8.html"
+    guidance: "The OPC reads the thirty days in s. 8(3) as thirty calendar days. That bulletin is guidance."
+    guidance_url: "https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/the-personal-information-protection-and-electronic-documents-act-pipeda/pipeda-compliance-help/pipeda-interpretation-bulletins/interpretations_05_access/"
+    clock_starts: receipt
+    verification_pauses_clock: false
+    adjust_to_next_working_day: false
+    requests:
+      access:
+        kind: calendar_days
+        amount: 30
+        extension_amount: 30
+        notice_within: 30
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: true
+        basis: "PIPEDA s. 8(3), s. 8(4), and s. 8(5)"
+        note: "Respond no later than thirty calendar days after receipt. An extension may add up to thirty days, and the notice (new limit, reasons, and the right to complain to the Commissioner) must go out within thirty days of the request. Missing the limit is a deemed refusal under s. 8(5), not only an overdue flag. Extra time to convert information into another format is a manual decision. This engine does not invent a longer automatic clock for that case."
+      deletion:
+        kind: calendar_days
+        amount: 30
+        extension_amount: 30
+        notice_within: 30
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "Fabledesk operating clock for a deletion request, using the s. 8 day counts"
+        note: "PIPEDA s. 8 is an access-response rule. It does not itself set a deletion deadline. Fabledesk still puts a deletion request on the same 30-day window so the request has a due date. A miss is overdue. It is not labeled a s. 8(5) deemed refusal."
+      opt_out:
+        kind: calendar_days
+        amount: 30
+        extension_amount: 30
+        notice_within: 30
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "Fabledesk operating clock for a sale/share opt-out filed with a PIPEDA region hint"
+        note: "PIPEDA s. 8 does not create a CCPA-style sale opt-out. Fabledesk still gives the request the 30-day response window, and the internal SLO is 5 business days. A miss is overdue. It is not labeled a s. 8(5) deemed refusal."
+      correction:
+        kind: calendar_days
+        amount: 30
+        extension_amount: 30
+        notice_within: 30
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "Fabledesk operating clock, same day counts as s. 8"
+        note: "Clock only. Correction is a later milestone. Deemed refusal stays limited to PIPEDA access."
+      portability:
+        kind: calendar_days
+        amount: 30
+        extension_amount: 30
+        notice_within: 30
+        statutory_ack_business_days: null
+        deemed_refusal_on_miss: false
+        basis: "Fabledesk operating clock, same day counts as s. 8"
+        note: "Clock only. Portability is not a PIPEDA s. 8 right. The type is reserved for a later milestone."

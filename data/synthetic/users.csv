@@ -1,0 +1,8 @@
+account_number,name,email,created_on,region,plan,sale_opt_out,share_opt_out,marketing_opt_in,fraud_signal,status
+FD-10042,Alex Rivera (synthetic),alex.rivera@fabledesk.example,2024-03-14,US-CA,Growth,false,false,true,false,active
+FD-10043,Jordan Blake (synthetic),jordan.blake@fabledesk.example,2023-11-02,DE,Growth,true,true,false,false,active
+FD-10044,Sam Okonkwo (synthetic),sam.okonkwo@fabledesk.example,2025-01-20,CA-ON,Starter,false,false,true,false,active
+FD-10045,Riley Chen (synthetic),riley.chen@fabledesk.example,2025-06-08,US-NY,Starter,false,false,false,false,active
+FD-10046,Morgan Ellis (synthetic),morgan.ellis@fabledesk.example,2024-09-30,US-CA,Scale,false,false,true,false,active
+FD-10047,Avery Shah (synthetic),avery.shah@fabledesk.example,2022-07-19,US-CA,Scale,false,false,true,true,active
+FD-10048,Quinn Adler (synthetic),quinn.adler@fabledesk.example,2024-12-01,IE,Growth,true,true,false,false,active

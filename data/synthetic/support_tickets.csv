@@ -1,0 +1,6 @@
+ticket_id,account_number,email,opened_on,closed_on,status,subject,body
+TCK-5001,FD-10042,alex.rivera@fabledesk.example,2026-02-03,2026-02-04,closed,Synthetic: sidebar overlaps the reply box,Synthetic ticket. The sample sidebar covers the reply box in the demo workspace.
+TCK-5002,FD-10046,morgan.ellis@fabledesk.example,2026-04-12,,open,Synthetic: queue export is still running,Synthetic ticket. Last month's queue export is still running, so the service request is not finished.
+TCK-5003,FD-10047,avery.shah@fabledesk.example,2026-01-09,2026-01-11,closed,Synthetic: login challenged by the fraud signal,Synthetic ticket. A login was challenged because the account fraud-signal flag was on.
+TCK-5004,FD-10043,jordan.blake@fabledesk.example,2025-12-02,2025-12-03,closed,Synthetic: teammate invite bounced,Synthetic ticket. An invite to a teammate at an example domain bounced.
+TCK-5005,FD-10044,sam.okonkwo@fabledesk.example,2026-03-18,2026-03-19,closed,Synthetic: receipt copy requested,Synthetic ticket. The account asked for another copy of a sample receipt.

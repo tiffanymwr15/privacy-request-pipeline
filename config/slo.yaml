@@ -1,0 +1,19 @@
+# Internal Fabledesk targets. These are program SLOs, not legal deadlines.
+# Legal clocks live in jurisdictions.yaml and are the ceiling.
+# Defend these numbers as operating policy: tighter than the statute,
+# visible on the dashboard, and separate from the legal due date.
+
+acknowledge_within_business_days: 3
+complete_calendar_days_before_legal_due: 5
+on_time_target_percent: 90
+opt_out_within_business_days: 5
+escalate_when_calendar_days_remaining_at_most: 7
+escalate_opt_out_when_business_days_remaining_at_most: 3
+
+notes:
+  - "Acknowledge every request within 3 business days. That is tighter than the CCPA 10-business-day confirmation in 11 CCR § 7021(a)."
+  - "Finish access and deletion at least 5 calendar days before the effective legal due date. The 90 percent figure is the program target for that buffer."
+  - "Finish opt-out of sale/sharing within 5 business days. That is tighter than the 15-business-day limit in 11 CCR § 7026(f)(1)."
+  - "Escalate access and deletion when 7 calendar days or fewer remain before the effective legal due date."
+  - "Escalate opt-out when 3 business days or fewer remain."
+  - "An extension counts toward the SLO only when the notice itself was on time. The deadline engine records the notice deadline. The workflow that enforces it comes later."

@@ -13,6 +13,7 @@ authors = [{ name = "Tiffany Walker-Roper" }]
 dependencies = [
     "Flask>=3.0,<4",
     "PyYAML>=6.0,<7",
+    "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]

@@ -1,0 +1,334 @@
+# Fabledesk business-day calendar, 2025 through 2028.
+#
+# For legal deadlines, a business day is Monday through Friday, excluding
+# every date below that is not marked company_closure: true.
+# Company closures count only for the internal SLO clocks and escalation.
+# Fabledesk taking a day off does not extend a statutory deadline.
+# Weekends are never business days, so a statutory date that falls on
+# Saturday or Sunday is stored as the weekday Fabledesk closes instead.
+#
+# Named holidays follow Cal. Gov. Code § 6700 as amended by Stats. 2026,
+# Ch. 7 (AB 2156), effective 26 March 2026.
+# https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=6700.
+#
+# Weekend observance follows Cal. Gov. Code § 6701:
+# https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=6701.
+# - Sunday, § 6701(a): January 1, February 12, March 31, July 4, September 9,
+#   November 11, and December 25 move to the following Monday.
+# - Saturday, § 6701(b): only November 11 moves, to the preceding Friday.
+# Fabledesk also closes the Friday before every other Saturday holiday. That is
+# a company rule, so those Fridays are marked company_closure: true.
+#
+# Thanksgiving Day is included under § 6700(a)(20). The Friday after
+# Thanksgiving is a company closure, not a state holiday.
+#
+# Extend this file before counting business days outside 2025-2028.
+
+not_scheduled:
+  - name: "Lunar New Year"
+    source: "Gov. Code § 6700(a)(4)"
+    reason: "Lunar date. Fabledesk does not auto-calculate it. Add the weekday the office will close."
+  - name: "Diwali"
+    source: "Gov. Code § 6700(a)(9)"
+    reason: "Hindu lunar date. Fabledesk does not auto-calculate it. Add the weekday the office will close."
+  - name: "Good Friday half-day"
+    source: "Gov. Code § 6700(a)(19)"
+    reason: "The statute covers noon to 3 p.m., not a full-day closure."
+
+holidays:
+  - date: 2025-01-01
+    name: "New Year's Day"
+    statutory_date: 2025-01-01
+    source: "Gov. Code § 6700(a)(2)"
+  - date: 2025-01-20
+    name: "Dr. Martin Luther King, Jr. Day"
+    statutory_date: 2025-01-20
+    source: "Gov. Code § 6700(a)(3)"
+  - date: 2025-02-12
+    name: "Lincoln Day"
+    statutory_date: 2025-02-12
+    source: "Gov. Code § 6700(a)(5)"
+  - date: 2025-02-17
+    name: "Washington's Birthday"
+    statutory_date: 2025-02-17
+    source: "Gov. Code § 6700(a)(6)"
+  - date: 2025-03-31
+    name: "Farmworkers Day"
+    statutory_date: 2025-03-31
+    source: "Gov. Code § 6700(a)(7)"
+  - date: 2025-04-24
+    name: "Genocide Remembrance Day"
+    statutory_date: 2025-04-24
+    source: "Gov. Code § 6700(a)(8)"
+  - date: 2025-05-26
+    name: "Memorial Day"
+    statutory_date: 2025-05-26
+    source: "Gov. Code § 6700(a)(10)"
+  - date: 2025-06-19
+    name: "Juneteenth"
+    statutory_date: 2025-06-19
+    source: "Gov. Code § 6700(a)(11)"
+  - date: 2025-07-04
+    name: "Independence Day"
+    statutory_date: 2025-07-04
+    source: "Gov. Code § 6700(a)(12)"
+  - date: 2025-09-01
+    name: "Labor Day"
+    statutory_date: 2025-09-01
+    source: "Gov. Code § 6700(a)(13)"
+  - date: 2025-09-09
+    name: "Admission Day"
+    statutory_date: 2025-09-09
+    source: "Gov. Code § 6700(a)(14)"
+  - date: 2025-09-26
+    name: "Native American Day"
+    statutory_date: 2025-09-26
+    source: "Gov. Code § 6700(a)(15)"
+  - date: 2025-10-13
+    name: "Columbus Day"
+    statutory_date: 2025-10-13
+    source: "Gov. Code § 6700(a)(16)"
+  - date: 2025-11-11
+    name: "Veterans Day"
+    statutory_date: 2025-11-11
+    source: "Gov. Code § 6700(a)(17)"
+  - date: 2025-11-27
+    name: "Thanksgiving Day"
+    statutory_date: 2025-11-27
+    source: "Gov. Code § 6700(a)(20)"
+  - date: 2025-11-28
+    name: "Day after Thanksgiving"
+    statutory_date: 2025-11-28
+    source: "Fabledesk company closure"
+    company_closure: true
+    note: "Not a Gov. Code § 6700 holiday. The office is closed the Friday after Thanksgiving."
+  - date: 2025-12-25
+    name: "Christmas Day"
+    statutory_date: 2025-12-25
+    source: "Gov. Code § 6700(a)(18)"
+  - date: 2026-01-01
+    name: "New Year's Day"
+    statutory_date: 2026-01-01
+    source: "Gov. Code § 6700(a)(2)"
+  - date: 2026-01-19
+    name: "Dr. Martin Luther King, Jr. Day"
+    statutory_date: 2026-01-19
+    source: "Gov. Code § 6700(a)(3)"
+  - date: 2026-02-12
+    name: "Lincoln Day"
+    statutory_date: 2026-02-12
+    source: "Gov. Code § 6700(a)(5)"
+  - date: 2026-02-16
+    name: "Washington's Birthday"
+    statutory_date: 2026-02-16
+    source: "Gov. Code § 6700(a)(6)"
+  - date: 2026-03-31
+    name: "Farmworkers Day"
+    statutory_date: 2026-03-31
+    source: "Gov. Code § 6700(a)(7)"
+  - date: 2026-04-24
+    name: "Genocide Remembrance Day"
+    statutory_date: 2026-04-24
+    source: "Gov. Code § 6700(a)(8)"
+  - date: 2026-05-25
+    name: "Memorial Day"
+    statutory_date: 2026-05-25
+    source: "Gov. Code § 6700(a)(10)"
+  - date: 2026-06-19
+    name: "Juneteenth"
+    statutory_date: 2026-06-19
+    source: "Gov. Code § 6700(a)(11)"
+  - date: 2026-07-03
+    name: "Independence Day"
+    statutory_date: 2026-07-04
+    source: "Gov. Code § 6700(a)(12)"
+    company_closure: true
+    note: "Statutory date falls on Saturday. Fabledesk closes the preceding Friday. No statute moves this holiday."
+  - date: 2026-09-07
+    name: "Labor Day"
+    statutory_date: 2026-09-07
+    source: "Gov. Code § 6700(a)(13)"
+  - date: 2026-09-09
+    name: "Admission Day"
+    statutory_date: 2026-09-09
+    source: "Gov. Code § 6700(a)(14)"
+  - date: 2026-09-25
+    name: "Native American Day"
+    statutory_date: 2026-09-25
+    source: "Gov. Code § 6700(a)(15)"
+  - date: 2026-10-12
+    name: "Columbus Day"
+    statutory_date: 2026-10-12
+    source: "Gov. Code § 6700(a)(16)"
+  - date: 2026-11-11
+    name: "Veterans Day"
+    statutory_date: 2026-11-11
+    source: "Gov. Code § 6700(a)(17)"
+  - date: 2026-11-26
+    name: "Thanksgiving Day"
+    statutory_date: 2026-11-26
+    source: "Gov. Code § 6700(a)(20)"
+  - date: 2026-11-27
+    name: "Day after Thanksgiving"
+    statutory_date: 2026-11-27
+    source: "Fabledesk company closure"
+    company_closure: true
+    note: "Not a Gov. Code § 6700 holiday. The office is closed the Friday after Thanksgiving."
+  - date: 2026-12-25
+    name: "Christmas Day"
+    statutory_date: 2026-12-25
+    source: "Gov. Code § 6700(a)(18)"
+  - date: 2027-01-01
+    name: "New Year's Day"
+    statutory_date: 2027-01-01
+    source: "Gov. Code § 6700(a)(2)"
+  - date: 2027-01-18
+    name: "Dr. Martin Luther King, Jr. Day"
+    statutory_date: 2027-01-18
+    source: "Gov. Code § 6700(a)(3)"
+  - date: 2027-02-12
+    name: "Lincoln Day"
+    statutory_date: 2027-02-12
+    source: "Gov. Code § 6700(a)(5)"
+  - date: 2027-02-15
+    name: "Washington's Birthday"
+    statutory_date: 2027-02-15
+    source: "Gov. Code § 6700(a)(6)"
+  - date: 2027-03-31
+    name: "Farmworkers Day"
+    statutory_date: 2027-03-31
+    source: "Gov. Code § 6700(a)(7)"
+  - date: 2027-04-23
+    name: "Genocide Remembrance Day"
+    statutory_date: 2027-04-24
+    source: "Gov. Code § 6700(a)(8)"
+    company_closure: true
+    note: "Statutory date falls on Saturday. Fabledesk closes the preceding Friday. No statute moves this holiday."
+  - date: 2027-05-31
+    name: "Memorial Day"
+    statutory_date: 2027-05-31
+    source: "Gov. Code § 6700(a)(10)"
+  - date: 2027-06-18
+    name: "Juneteenth"
+    statutory_date: 2027-06-19
+    source: "Gov. Code § 6700(a)(11)"
+    company_closure: true
+    note: "Statutory date falls on Saturday. Fabledesk closes the preceding Friday. No statute moves this holiday."
+  - date: 2027-07-05
+    name: "Independence Day"
+    statutory_date: 2027-07-04
+    source: "Gov. Code § 6700(a)(12)"
+    note: "Statutory date falls on Sunday. Gov. Code § 6701(a) makes the following Monday a holiday."
+  - date: 2027-09-06
+    name: "Labor Day"
+    statutory_date: 2027-09-06
+    source: "Gov. Code § 6700(a)(13)"
+  - date: 2027-09-09
+    name: "Admission Day"
+    statutory_date: 2027-09-09
+    source: "Gov. Code § 6700(a)(14)"
+  - date: 2027-09-24
+    name: "Native American Day"
+    statutory_date: 2027-09-24
+    source: "Gov. Code § 6700(a)(15)"
+  - date: 2027-10-11
+    name: "Columbus Day"
+    statutory_date: 2027-10-11
+    source: "Gov. Code § 6700(a)(16)"
+  - date: 2027-11-11
+    name: "Veterans Day"
+    statutory_date: 2027-11-11
+    source: "Gov. Code § 6700(a)(17)"
+  - date: 2027-11-25
+    name: "Thanksgiving Day"
+    statutory_date: 2027-11-25
+    source: "Gov. Code § 6700(a)(20)"
+  - date: 2027-11-26
+    name: "Day after Thanksgiving"
+    statutory_date: 2027-11-26
+    source: "Fabledesk company closure"
+    company_closure: true
+    note: "Not a Gov. Code § 6700 holiday. The office is closed the Friday after Thanksgiving."
+  - date: 2027-12-24
+    name: "Christmas Day"
+    statutory_date: 2027-12-25
+    source: "Gov. Code § 6700(a)(18)"
+    company_closure: true
+    note: "Statutory date falls on Saturday. Fabledesk closes the preceding Friday. No statute moves this holiday."
+  - date: 2027-12-31
+    name: "New Year's Day"
+    statutory_date: 2028-01-01
+    source: "Gov. Code § 6700(a)(2)"
+    company_closure: true
+    note: "Statutory date falls on Saturday. Fabledesk closes the preceding Friday. No statute moves this holiday."
+  - date: 2028-01-17
+    name: "Dr. Martin Luther King, Jr. Day"
+    statutory_date: 2028-01-17
+    source: "Gov. Code § 6700(a)(3)"
+  - date: 2028-02-11
+    name: "Lincoln Day"
+    statutory_date: 2028-02-12
+    source: "Gov. Code § 6700(a)(5)"
+    company_closure: true
+    note: "Statutory date falls on Saturday. Fabledesk closes the preceding Friday. No statute moves this holiday."
+  - date: 2028-02-21
+    name: "Washington's Birthday"
+    statutory_date: 2028-02-21
+    source: "Gov. Code § 6700(a)(6)"
+  - date: 2028-03-31
+    name: "Farmworkers Day"
+    statutory_date: 2028-03-31
+    source: "Gov. Code § 6700(a)(7)"
+  - date: 2028-04-24
+    name: "Genocide Remembrance Day"
+    statutory_date: 2028-04-24
+    source: "Gov. Code § 6700(a)(8)"
+  - date: 2028-05-29
+    name: "Memorial Day"
+    statutory_date: 2028-05-29
+    source: "Gov. Code § 6700(a)(10)"
+  - date: 2028-06-19
+    name: "Juneteenth"
+    statutory_date: 2028-06-19
+    source: "Gov. Code § 6700(a)(11)"
+  - date: 2028-07-04
+    name: "Independence Day"
+    statutory_date: 2028-07-04
+    source: "Gov. Code § 6700(a)(12)"
+  - date: 2028-09-04
+    name: "Labor Day"
+    statutory_date: 2028-09-04
+    source: "Gov. Code § 6700(a)(13)"
+  - date: 2028-09-08
+    name: "Admission Day"
+    statutory_date: 2028-09-09
+    source: "Gov. Code § 6700(a)(14)"
+    company_closure: true
+    note: "Statutory date falls on Saturday. Fabledesk closes the preceding Friday. No statute moves this holiday."
+  - date: 2028-09-22
+    name: "Native American Day"
+    statutory_date: 2028-09-22
+    source: "Gov. Code § 6700(a)(15)"
+  - date: 2028-10-09
+    name: "Columbus Day"
+    statutory_date: 2028-10-09
+    source: "Gov. Code § 6700(a)(16)"
+  - date: 2028-11-10
+    name: "Veterans Day"
+    statutory_date: 2028-11-11
+    source: "Gov. Code § 6700(a)(17)"
+    note: "Statutory date falls on Saturday. Gov. Code § 6701(b) makes the preceding Friday a holiday."
+  - date: 2028-11-23
+    name: "Thanksgiving Day"
+    statutory_date: 2028-11-23
+    source: "Gov. Code § 6700(a)(20)"
+  - date: 2028-11-24
+    name: "Day after Thanksgiving"
+    statutory_date: 2028-11-24
+    source: "Fabledesk company closure"
+    company_closure: true
+    note: "Not a Gov. Code § 6700 holiday. The office is closed the Friday after Thanksgiving."
+  - date: 2028-12-25
+    name: "Christmas Day"
+    statutory_date: 2028-12-25
+    source: "Gov. Code § 6700(a)(18)"

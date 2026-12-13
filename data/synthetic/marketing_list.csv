@@ -1,0 +1,8 @@
+list_id,email,account_number,name,subscribed_on,channel,sale_eligible,share_eligible,suppressed
+ML-2001,alex.rivera@fabledesk.example,FD-10042,Alex Rivera (synthetic),2024-03-14,product_updates,true,true,false
+ML-2002,jordan.blake@fabledesk.example,FD-10043,Jordan Blake (synthetic),2023-11-02,product_updates,false,false,true
+ML-2003,sam.okonkwo@fabledesk.example,FD-10044,Sam Okonkwo (synthetic),2025-01-20,product_updates,true,true,false
+ML-2004,morgan.ellis@fabledesk.example,FD-10046,Morgan Ellis (synthetic),2024-09-30,product_updates,true,true,false
+ML-2005,avery.shah@fabledesk.example,FD-10047,Avery Shah (synthetic),2022-07-19,product_updates,true,false,false
+ML-2006,quinn.adler@fabledesk.example,FD-10048,Quinn Adler (synthetic),2024-12-01,product_updates,false,false,true
+ML-2007,lane.prospect@fabledesk.example,,Lane Prospect (synthetic),2026-05-01,webinar,true,true,false

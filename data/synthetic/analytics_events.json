@@ -1,0 +1,78 @@
+{
+  "store": "analytics",
+  "note": "Synthetic product events for the fictional company Fabledesk. No real usage data.",
+  "events": [
+    {
+      "event_id": "EVT-7001",
+      "account_number": "FD-10042",
+      "email": "alex.rivera@fabledesk.example",
+      "occurred_at": "2026-02-03T15:04:00Z",
+      "event_name": "inbox_opened",
+      "page": "inbox"
+    },
+    {
+      "event_id": "EVT-7002",
+      "account_number": "FD-10042",
+      "email": "alex.rivera@fabledesk.example",
+      "occurred_at": "2026-02-03T15:11:00Z",
+      "event_name": "ticket_viewed",
+      "page": "ticket"
+    },
+    {
+      "event_id": "EVT-7003",
+      "account_number": "FD-10042",
+      "email": "alex.rivera@fabledesk.example",
+      "occurred_at": "2026-02-04T18:22:00Z",
+      "event_name": "macro_applied",
+      "page": "ticket"
+    },
+    {
+      "event_id": "EVT-7004",
+      "account_number": "FD-10043",
+      "email": "jordan.blake@fabledesk.example",
+      "occurred_at": "2025-12-02T09:15:00Z",
+      "event_name": "inbox_opened",
+      "page": "inbox"
+    },
+    {
+      "event_id": "EVT-7005",
+      "account_number": "FD-10043",
+      "email": "jordan.blake@fabledesk.example",
+      "occurred_at": "2025-12-02T09:18:00Z",
+      "event_name": "invite_failed",
+      "page": "members"
+    },
+    {
+      "event_id": "EVT-7006",
+      "account_number": "FD-10044",
+      "email": "sam.okonkwo@fabledesk.example",
+      "occurred_at": "2026-03-18T14:02:00Z",
+      "event_name": "inbox_opened",
+      "page": "inbox"
+    },
+    {
+      "event_id": "EVT-7007",
+      "account_number": "FD-10044",
+      "email": "sam.okonkwo@fabledesk.example",
+      "occurred_at": "2026-03-18T14:06:00Z",
+      "event_name": "receipt_downloaded",
+      "page": "billing"
+    },
+    {
+      "event_id": "EVT-7008",
+      "account_number": "FD-10046",
+      "email": "morgan.ellis@fabledesk.example",
+      "occurred_at": "2026-04-12T16:40:00Z",
+      "event_name": "export_started",
+      "page": "reports"
+    },
+    {
+      "event_id": "EVT-7009",
+      "account_number": "FD-10047",
+      "email": "avery.shah@fabledesk.example",
+      "occurred_at": "2026-01-09T11:27:00Z",
+      "event_name": "login_challenged",
+      "page": "login"
+    }
+  ]
+}
