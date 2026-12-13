@@ -4,9 +4,7 @@ A local request pipeline for **Fabledesk**, a fictional B2B help-desk product.
 
 Synthetic data only. This project does not use real personal data.
 
-[![Demo: an access request fails its identity check, passes on the second try, and a search finds six records across four data stores.](docs/demo/preview.gif)](docs/demo/demo.mp4?raw=true)
-
-[Download the full demo](docs/demo/demo.mp4?raw=true) (MP4, 3.5 MB, 55 seconds, captions, no sound).
+![Demo: an access request fails its identity check, passes on the second try, and a search finds six records across four data stores.](docs/demo/preview.gif)
 
 ## Status
 
