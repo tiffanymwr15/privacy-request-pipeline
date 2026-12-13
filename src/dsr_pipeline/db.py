@@ -6,6 +6,8 @@ files, do not hand-edit a ``*.db`` file.
 """
 
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from dsr_pipeline.models import (
@@ -19,6 +21,11 @@ from dsr_pipeline.models import (
     REQUEST_TYPES,
     STATUSES,
 )
+from dsr_pipeline.paths import repo_root
+
+
+# 2: requests.owner.
+SCHEMA_VERSION = 2
 
 
 def _quoted(values: tuple[str, ...]) -> str:
@@ -37,7 +44,7 @@ CREATE TABLE IF NOT EXISTS schema_meta (
 );
 
 INSERT INTO schema_meta (id, version)
-SELECT 1, 1
+SELECT 1, {SCHEMA_VERSION}
 WHERE NOT EXISTS (SELECT 1 FROM schema_meta WHERE id = 1);
 
 CREATE TABLE IF NOT EXISTS requests (
@@ -48,6 +55,7 @@ CREATE TABLE IF NOT EXISTS requests (
     requester_email TEXT NOT NULL,
     requester_name TEXT NOT NULL,
     region_hint TEXT,
+    owner TEXT NOT NULL CHECK (trim(owner) <> ''),
     received_at TEXT NOT NULL,
     identity_status TEXT NOT NULL DEFAULT 'pending' CHECK (identity_status IN ({_quoted(IDENTITY_STATUSES)})),
     status TEXT NOT NULL CHECK (status IN ({_quoted(STATUSES)})),
@@ -166,5 +174,47 @@ def connect(path: str | Path = ":memory:") -> sqlite3.Connection:
     return conn
 
 
+def default_db_path() -> Path:
+    return repo_root() / "dsr.db"
+
+
+def open_db(path: str | Path) -> sqlite3.Connection:
+    """Connect and make sure the schema is there."""
+
+    conn = connect(path)
+    try:
+        init_db(conn)
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_SQL)
+    found = conn.execute("SELECT version FROM schema_meta WHERE id = 1").fetchone()[0]
+    if found != SCHEMA_VERSION:
+        raise RuntimeError(
+            f"database schema is version {found}, this code needs {SCHEMA_VERSION}. "
+            "Runtime databases are disposable: delete the file and create it again."
+        )
+
+
+@contextmanager
+def transaction(conn: sqlite3.Connection) -> Iterator[None]:
+    """All or nothing. A nested call joins the transaction already open.
+
+    A request row, its status change, and its audit event are saved together
+    or not at all.
+    """
+
+    if conn.in_transaction:
+        yield
+        return
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+    except BaseException:
+        conn.rollback()
+        raise
+    conn.commit()

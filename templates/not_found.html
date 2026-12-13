@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block main %}
+<h1>No request has that reference</h1>
+<p><a href="{{ url_for('index') }}">See all requests</a></p>
+{% endblock %}

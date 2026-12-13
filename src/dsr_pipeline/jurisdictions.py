@@ -90,6 +90,16 @@ def load_rulebook(path: Path | None = None) -> Rulebook:
     return Rulebook(display_timezone=timezone_name, jurisdictions=jurisdictions)
 
 
+def suggest_jurisdiction(region_hint: str | None, path: Path | None = None) -> str | None:
+    """A suggestion for the operator to confirm, or None. Never a decision."""
+
+    region = (region_hint or "").strip().upper()
+    for code, regions in read_yaml(path or jurisdictions_path())["region_hints"].items():
+        if region in regions:
+            return code
+    return None
+
+
 def load_slo(path: Path | None = None) -> SloPolicy:
     payload = read_yaml(path or slo_path())
     return SloPolicy(

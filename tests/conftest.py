@@ -1,8 +1,10 @@
-"""Keep an empty suite green until the first tests land in Milestone 1."""
-
 import pytest
 
+from dsr_pipeline.db import open_db
 
-def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
-    if exitstatus == pytest.ExitCode.NO_TESTS_COLLECTED:
-        session.exitstatus = pytest.ExitCode.OK
+
+@pytest.fixture
+def conn():
+    connection = open_db(":memory:")
+    yield connection
+    connection.close()

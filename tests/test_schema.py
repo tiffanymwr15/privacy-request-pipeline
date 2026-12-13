@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pytest
 
 from dsr_pipeline.audit import append_event
-from dsr_pipeline.db import connect, init_db
+from dsr_pipeline.db import SCHEMA_VERSION, connect, init_db
 
 
 def test_init_db_is_repeatable_and_records_the_schema_version():
@@ -15,7 +15,7 @@ def test_init_db_is_repeatable_and_records_the_schema_version():
     init_db(conn)
     init_db(conn)
     version = conn.execute("SELECT version FROM schema_meta WHERE id = 1").fetchone()
-    assert version["version"] == 1
+    assert version["version"] == SCHEMA_VERSION
     tables = {
         row["name"]
         for row in conn.execute(
@@ -31,6 +31,15 @@ def test_init_db_is_repeatable_and_records_the_schema_version():
         "communications",
         "exemptions_applied",
     } <= tables
+
+
+def test_an_old_database_is_refused_with_a_clear_message():
+    conn = connect()
+    init_db(conn)
+    conn.execute("UPDATE schema_meta SET version = 1")
+    conn.commit()
+    with pytest.raises(RuntimeError, match="delete the file"):
+        init_db(conn)
 
 
 def test_illegal_status_is_rejected():
@@ -97,10 +106,10 @@ def _insert_request(conn: sqlite3.Connection, *, status: str = "received") -> in
         """
         INSERT INTO requests (
             external_ref, request_type, jurisdiction, requester_email,
-            requester_name, received_at, status, legal_due_at, slo_due_at,
+            requester_name, owner, received_at, status, legal_due_at, slo_due_at,
             slo_ack_due_at, created_at, updated_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             "FD-DSR-TEST-1",
@@ -108,6 +117,7 @@ def _insert_request(conn: sqlite3.Connection, *, status: str = "received") -> in
             "gdpr",
             "alex.rivera@fabledesk.example",
             "Alex Rivera (synthetic)",
+            "privacy-ops",
             "2026-03-02T15:00:00Z",
             status,
             "2026-04-02T03:59:59Z",

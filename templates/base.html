@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Fabledesk privacy requests</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('index') }}">Fabledesk privacy requests</a>
+      <nav aria-label="Main"><a href="{{ url_for('index') }}">All requests</a><a href="{{ url_for('intake_form') }}">New request</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% for message in get_flashed_messages() %}<p class="alert" role="alert">{{ message }}</p>{% endfor %}
+    {% block main %}{% endblock %}
+  </main>
+  <footer class="wrap">Fabledesk is fictional. Use synthetic data only.</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}All requests{% endblock %}
+{% block main %}
+<div class="page-head">
+  <h1>All requests</h1>
+  {% if rows %}<a class="button" href="{{ url_for('intake_form') }}">New request</a>{% endif %}
+</div>
+{% if rows %}
+<table class="stacks" role="table">
+  <thead role="rowgroup"><tr role="row">
+    {% for heading in ("Reference", "Days left", "Type", "Law", "Status", "Owner", "Internal due", "Legal due") %}<th role="columnheader" scope="col">{{ heading }}</th>{% endfor %}
+  </tr></thead>
+  <tbody role="rowgroup">
+  {% for row, dates in rows %}
+    <tr role="row">
+      <td role="cell" data-label="Reference"><a href="{{ url_for('detail', ref=row.external_ref) }}">{{ row.external_ref }}</a></td>
+      <td role="cell" data-label="Days left" class="strong">{{ "Closed" if row.status == "closed" else dates.days_left | days_left | capitalize }}</td>
+      <td role="cell" data-label="Type">{{ row.request_type | label }}</td>
+      <td role="cell" data-label="Law">{{ row.jurisdiction | label }}</td>
+      <td role="cell" data-label="Status">{{ row.status | label }}</td>
+      <td role="cell" data-label="Owner">{{ row.owner }}</td>
+      <td role="cell" data-label="Internal due" class="date">{{ dates.slo_due_on | day }}</td>
+      <td role="cell" data-label="Legal due" class="date">{{ dates.legal_due_on | day }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="lead">No requests yet. Record one to start its legal and internal deadlines.</p>
+<p><a class="button" href="{{ url_for('intake_form') }}">New request</a></p>
+{% endif %}
+{% endblock %}

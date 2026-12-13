@@ -40,6 +40,7 @@ class ClockResult:
     legal_due_on: date
     legal_due_at: datetime
     statutory_ack_due_on: date | None
+    statutory_ack_due_at: datetime | None
     extension_allowed: bool
     extension_applied: bool
     extension_notice_due_on: date | None
@@ -49,6 +50,7 @@ class ClockResult:
     slo_due_on: date
     slo_due_at: datetime
     slo_ack_due_on: date
+    slo_ack_due_at: datetime
     deemed_refusal_on_miss: bool
     escalation_calendar_days: int
     opt_out_escalation_business_days: int
@@ -127,6 +129,9 @@ def compute_deadlines(
         legal_due_on=legal_due,
         legal_due_at=_end_of_day_utc(legal_due, zone),
         statutory_ack_due_on=statutory_ack,
+        statutory_ack_due_at=(
+            None if statutory_ack is None else _end_of_day_utc(statutory_ack, zone)
+        ),
         extension_allowed=request_rule.extension_allowed,
         extension_applied=extension_applied,
         extension_notice_due_on=notice_due,
@@ -136,6 +141,7 @@ def compute_deadlines(
         slo_due_on=slo_due,
         slo_due_at=_end_of_day_utc(slo_due, zone),
         slo_ack_due_on=slo_ack,
+        slo_ack_due_at=_end_of_day_utc(slo_ack, zone),
         deemed_refusal_on_miss=request_rule.deemed_refusal_on_miss,
         escalation_calendar_days=policy.escalate_when_calendar_days_remaining_at_most,
         opt_out_escalation_business_days=(

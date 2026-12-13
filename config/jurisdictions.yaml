@@ -40,6 +40,17 @@
 
 display_timezone: America/New_York
 
+# Region hints only suggest a jurisdiction. The operator always confirms it.
+# Anything not listed gets no suggestion, on purpose:
+# - GB has its own UK GDPR, which this engine does not model.
+# - CA-QC, CA-BC, and CA-AB have their own private-sector privacy laws, so
+#   PIPEDA may not be the right clock.
+# - "CA" alone could mean California or Canada.
+region_hints:
+  gdpr: [AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MT, NL, "NO", PL, PT, RO, SE, SI, SK]
+  ccpa_cpra: [US-CA]
+  pipeda: [CA-MB, CA-NB, CA-NL, CA-NS, CA-NT, CA-NU, CA-ON, CA-PE, CA-SK, CA-YT]
+
 jurisdictions:
   gdpr:
     citation: "Regulation (EU) 2016/679, Article 12(3) and Article 12(4)"

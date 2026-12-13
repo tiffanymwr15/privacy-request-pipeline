@@ -6,13 +6,13 @@ The machine-readable inventory is [`config/inventory.yaml`](../config/inventory.
 
 ## How a request finds records
 
-Discovery matches on email and, when the request has one, the account number `FD-#####`.
+Discovery matches on email. For a verified requester it also uses the account number on file, but only for records that have no email. A record with a different email on the same account belongs to another person, so it is left out.
 
-Access and deletion use a deterministic identity check: the email must match one account-directory row, and the submitted account number must match that same row. That detail is the account number, not a created-month or a ticket id.
+Access and deletion use a deterministic identity check: the email must match one account-directory row, and the submitted account number must match that same row. That detail is the account number, not a created-month or a ticket id. The submitted number is compared and then dropped. The request database keeps the field names and pass or fail. If the check is repeated, the requester gives the number again.
 
 Opt-out of sale/sharing does not use that check. 11 CCR § 7026(d) says a verifiable consumer request is not required. Fabledesk asks for the email, which is enough to find the sale and share flags, and does not block the request on the account-number match.
 
-Region values (`US-CA`, `DE`, `CA-ON`, and so on) are hints. They do not pick the legal clock by themselves. An operator confirms the jurisdiction at intake. That workflow is the next milestone.
+Region values (`US-CA`, `DE`, `CA-ON`, and so on) are hints. They do not pick the legal clock by themselves. Intake may suggest a jurisdiction from the region, and an operator has to confirm it. Regions where the answer is unclear, such as Quebec, get no suggestion.
 
 ## The four stores
 

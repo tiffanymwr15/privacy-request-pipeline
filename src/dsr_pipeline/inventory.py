@@ -16,6 +16,8 @@ class Store:
     file: str
     format: str
     columns: tuple[str, ...]
+    categories: tuple[str, ...]
+    record_list_key: str | None
     path: Path
 
 
@@ -56,6 +58,8 @@ def load_inventory(path: Path | None = None) -> Inventory:
                 file=relative,
                 format=raw["format"],
                 columns=tuple(raw["columns"]),
+                categories=tuple(item["id"] for item in raw["categories"]),
+                record_list_key=raw.get("record_list_key"),
                 path=file_path,
             )
         )

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ row.external_ref }}{% endblock %}
+{% macro operator_field(id) %}
+<div class="field">
+  <label for="{{ id }}">Operator</label>
+  <input id="{{ id }}" name="operator" required>
+</div>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% endmacro %}
+{% block main %}
+<div class="page-head">
+  <div>
+    <h1>{{ row.external_ref }}</h1>
+    <p class="lead">{{ row.request_type | label }} for {{ row.requester_name }}</p>
+  </div>
+  <p class="status"><span class="visually-hidden">Status: </span>{{ row.status | label }}</p>
+</div>
+
+<section class="focus" aria-label="Deadline and next step">
+  <div class="deadline">
+    {% if row.status == "closed" %}
+    <p class="days">Closed</p>
+    {% else %}
+    <p class="days">{{ dates.days_left | days_left_phrase }}</p>
+    <dl>
+      <div><dt>Legal due</dt><dd>{{ dates.legal_due_on | day }}</dd></div>
+      <div><dt>Internal due</dt><dd>{{ dates.slo_due_on | day }}</dd></div>
+    </dl>
+    {% endif %}
+  </div>
+  <div class="next">
+  {% if row.status in ("identity_pending", "identity_failed") %}
+    <h2>{{ "Check identity again" if row.status == "identity_failed" else "Check identity" }}</h2>
+    <p>The account number must match the requester's email. It is checked and never saved.</p>
+    <form method="post" action="{{ url_for('verify', ref=row.external_ref) }}" class="inline" autocomplete="off">
+      <div class="field">
+        <label for="account_number">Account number</label>
+        <input id="account_number" name="account_number" required>
+      </div>
+      {{ operator_field("verify_operator") }}
+      <button type="submit">Check identity</button>
+    </form>
+  {% elif row.status == "identity_verified" or (row.identity_status == "not_required" and row.status in ("received", "acknowledged")) %}
+    <h2>Search the four stores</h2>
+    <p>Looks for this person in accounts, analytics, tickets, and marketing.</p>
+    <form method="post" action="{{ url_for('discover', ref=row.external_ref) }}" class="inline" autocomplete="off">
+      {{ operator_field("discover_operator") }}
+      <button type="submit">Search for records</button>
+    </form>
+  {% elif row.status == "pending_review" %}
+    <h2>Review the records</h2>
+    <p>The search is finished. Fulfillment and letters are not built yet, so this is the last step for now.</p>
+  {% elif row.status == "closed" %}
+    <h2>Nothing left to do</h2>
+    <p>{{ row.outcome | label }}</p>
+  {% endif %}
+  </div>
+</section>
+
+<div class="case">
+  <div class="record">
+    {% if searched %}
+    <section>
+      <h2>Records found</h2>
+      {% if discoveries %}
+      <table class="stacks" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Store</th><th role="columnheader" scope="col">Record</th><th role="columnheader" scope="col">What it is</th></tr></thead>
+        <tbody role="rowgroup">{% for hit in discoveries %}
+          <tr role="row"><td role="cell" data-label="Store">{{ hit.store | label }}</td><td role="cell" data-label="Record" class="wraps">{{ hit.record_key }}</td><td role="cell" data-label="What it is">{{ hit.excerpt }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p>All four stores were searched and nothing was found. The requester still needs a response.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section>
+      <h2>History</h2>
+      <ol class="history">
+      {% for event in events %}
+        <li><p>{{ event.summary }}</p><p class="hint">{{ event.actor }}, {{ event.at | moment }}</p></li>
+      {% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <aside aria-label="Request details">
+    <h2>Details</h2>
+    <dl class="facts">
+      <div><dt>Law</dt><dd>{{ row.jurisdiction | label }}</dd></div>
+      <div><dt>Requester email</dt><dd>{{ row.requester_email }}</dd></div>
+      <div><dt>Identity</dt><dd>{{ row.identity_status | label }}</dd></div>
+      <div><dt>Received</dt><dd>{{ dates.received_on | day }}</dd></div>
+      <div><dt>Acknowledge by</dt><dd>{{ dates.slo_ack_due_on | day }} (internal){% if dates.ack_due_on %}<br>{{ dates.ack_due_on | day }} (legal){% endif %}</dd></div>
+      <div><dt>Owner</dt><dd>{{ row.owner }}</dd></div>
+    </dl>
+    {% if row.status != "closed" %}
+    <details>
+      <summary>Change owner</summary>
+      <form method="post" action="{{ url_for('assign', ref=row.external_ref) }}" autocomplete="off">
+        <div class="field">
+          <label for="owner">New owner</label>
+          <input id="owner" name="owner" required>
+        </div>
+        {{ operator_field("assign_operator") }}
+        <button type="submit" class="quiet">Change owner</button>
+      </form>
+    </details>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
