@@ -4,6 +4,10 @@ A local request pipeline for **Fabledesk**, a fictional B2B help-desk product.
 
 Synthetic data only. This project does not use real personal data.
 
+[![Demo: an access request fails its identity check, passes on the second try, and a search finds six records across four data stores.](docs/demo/preview.gif)](docs/demo/demo.mp4)
+
+[Watch the full demo](docs/demo/demo.mp4) (55 seconds, captions, no sound).
+
 ## Status
 
 Milestone 2: a request can be recorded, identity-checked, and searched for across four data stores, from the command line or a local web page. Every step goes in an append-only audit log. Fulfillment, deletion exemptions, letters, and the reporting dashboard are not built yet.
