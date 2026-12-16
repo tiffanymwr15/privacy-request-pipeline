@@ -1,10 +1,11 @@
-# Data inventory for Fabledesk, a fictional B2B help-desk product.
+# Data inventory for Fabledesk, a fictional B2B help-desk vendor.
+# Acme Health, a fictional telehealth company, is a customer.
 # The files under data/synthetic/ are the only records the connectors may read.
-# They are fixtures, not production connectors.
+# They are fixtures, not production connectors. They do not include Acme's intake system.
 
 company:
   name: Fabledesk
-  description: "Fictional B2B help-desk product. Synthetic data only."
+  description: "Fictional B2B help-desk vendor. Acme Health, a fictional telehealth company, is a customer. Synthetic data only. This inventory does not cover Acme's patient intake system."
   verification:
     method: email_plus_account_number
     account_detail: account_number
@@ -108,12 +109,13 @@ stores:
     matching_keys: [email, account_number]
     categories:
       - id: customer_support
-        examples: "Ticket subject and body, opened and closed dates, status"
+        examples: "Ticket subject and body, opened and closed dates, status. A body can quote Acme Health intake details, such as a patient id or a reason for visit."
     purposes:
       - "Work the customer's support request to completion."
       - "Keep a closed ticket long enough to see repeat problems."
+      - "Hold ticket text an Acme Health staff member wrote, including any intake details they quoted. That quoted text is protected health information. This store does not reach Acme's intake system."
     sources:
-      - "The customer, in the ticket text."
+      - "The customer, in the ticket text. An Acme Health ticket can include a patient id or a reason for visit copied from intake."
       - "Fabledesk staff, in the status and close date."
     recipients: [quill_archive, parchment_mail]
     retention: "Fabledesk policy: keep a ticket until the request is done, then 24 months after close. An open ticket stays for the life of that service request. Both numbers are company rules, not statutes."
