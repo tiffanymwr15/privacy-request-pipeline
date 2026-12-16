@@ -1,6 +1,6 @@
 # Fabledesk data inventory
 
-Fabledesk is a fictional B2B help-desk product. Every person in `data/synthetic/` is invented. Email addresses use the reserved `fabledesk.example` domain. Names are marked `(synthetic)`.
+Fabledesk is a fictional B2B help-desk vendor. Acme Health, a fictional telehealth company, is a customer. Requests in this inventory are about data Fabledesk holds to run the product. They do not cover Acme's patient intake system. Every person in `data/synthetic/` is invented. Email addresses use the reserved `fabledesk.example` domain. Names are marked `(synthetic)`.
 
 The machine-readable inventory is [`config/inventory.yaml`](../config/inventory.yaml). This page is the version a reviewer can read in a few minutes. The four files stand in for systems. They are not production connectors.
 
@@ -31,8 +31,10 @@ Alex Rivera (synthetic), `alex.rivera@fabledesk.example`, account `FD-10042`, is
 | --- | --- | --- | --- |
 | Account directory | Identifiers, commercial information (plan), fraud-signal flag | Run the service and challenge a suspicious login | Parchment Mail (transactional email) |
 | Product analytics | Internet or product activity (event name, time, page) | See which inbox features are used | Lantern Metrics |
-| Support tickets | Customer support content | Finish the support request | Quill Archive, Parchment Mail |
+| Support tickets | Customer support content. A body can quote Acme Health intake details | Finish the support request, and keep that ticket text | Quill Archive, Parchment Mail |
 | Marketing list | Identifiers and marketing preferences | Send mail the person asked for, and share with an ad partner when the flags allow it | Parchment Mail, Cedar Ads |
+
+Acme staff open tickets when they need help with the product. A ticket can quote intake details, such as a patient id or a reason for visit. That quoted text is protected health information stored in Fabledesk's ticket file. The sample tickets in `data/synthetic/support_tickets.csv` do not include it. Access and deletion of a ticket still apply only to that file.
 
 Parchment Mail, Lantern Metrics, Quill Archive, and Cedar Ads are fictional. Cedar Ads is the only one marked as a sale or share recipient. The others are processors.
 

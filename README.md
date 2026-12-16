@@ -1,8 +1,8 @@
 # Privacy Request Pipeline
 
-A local request pipeline for **Fabledesk**, a fictional B2B help-desk product.
+A local request pipeline for **Fabledesk**, a fictional B2B help-desk vendor. One customer is **Acme Health**, a fictional telehealth company. Requests here are about data Fabledesk holds to run the product.
 
-Synthetic data only. This project does not use real personal data.
+Synthetic data only. This project does not use real personal data, and it does not cover Acme's patient intake system.
 
 ![Demo: an access request fails its identity check, passes on the second try, and a search finds six records across four data stores.](docs/demo/preview.gif)
 
