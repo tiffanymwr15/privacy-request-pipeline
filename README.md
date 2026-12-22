@@ -8,7 +8,7 @@ Synthetic data only. This project does not use real personal data, and it does n
 
 ## Status
 
-Milestone 3: a request can go from intake to close. Access builds a package. Deletion applies written exemption rules. Opt-out turns off sale and sharing. Every letter needs a second person's approval before it is sent. Every step goes in an append-only audit log. The local web page covers intake through discovery. Fulfillment and letters are command line only for now. The reporting dashboard is not built yet.
+Milestone 3: a request can go from intake to close. Access builds a package. Deletion applies written exemption rules. Opt-out turns off sale and sharing. Every letter needs a second person's approval before it is sent. Every step goes in an append-only audit log. The local web page covers intake through discovery, and flags records that may contain PHI. Fulfillment and letters are command line only for now. The reporting dashboard is not built yet.
 
 Counting rules and the internal SLO numbers are in [docs/SLO_POLICY.md](docs/SLO_POLICY.md). The four synthetic stores are described in [docs/DATA_INVENTORY.md](docs/DATA_INVENTORY.md). The rules for keeping records after a deletion request are in [docs/DELETION_EXEMPTIONS.md](docs/DELETION_EXEMPTIONS.md).
 
@@ -16,7 +16,7 @@ Counting rules and the internal SLO numbers are in [docs/SLO_POLICY.md](docs/SLO
 
 1. **Intake.** Records the request, its legal and internal deadlines, its owner, and the first audit event. The region can suggest a jurisdiction, but a person has to confirm it.
 2. **Identity check.** Access and deletion need the email and account number to match one account. The account number is compared and then dropped. Only pass or fail is saved. An opt-out skips this step.
-3. **Discovery.** Searches all four stores. If one store cannot be searched, nothing is saved, so a partial search never looks finished.
+3. **Discovery.** Searches all four stores. If one store cannot be searched, nothing is saved, so a partial search never looks finished. A support ticket hit is marked "May contain PHI", because an Acme Health ticket can quote patient intake details.
 4. **Fulfillment.**
    - Access writes a package to `outbox/`, as JSON plus a readable summary. For each store, it quotes the inventory's purposes, sources, recipients, and retention.
    - Deletion deletes what no rule covers. An automatic rule keeps the rest and records why. A fraud signal is never kept automatically. The request is escalated, and nothing is deleted until a privacy lead decides.

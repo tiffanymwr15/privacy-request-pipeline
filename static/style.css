@@ -50,6 +50,8 @@ footer { padding-block: var(--space-lg); color: var(--muted); font-size: 0.875re
 .status { padding: var(--space-2xs) var(--space-sm); border: 1px solid var(--accent); border-radius: 0.25rem; color: var(--accent); font-weight: 600; }
 .alert { margin-bottom: var(--space-lg); padding: var(--space-sm) var(--space-md); border: 1px solid var(--alert-ink); border-radius: 0.25rem; background: var(--alert-bg); color: var(--alert-ink); }
 .hint { color: var(--muted); font-size: 0.875rem; }
+.flag { display: inline-block; margin-top: var(--space-2xs); padding: 0 var(--space-2xs); border: 1px solid var(--alert-ink); border-radius: 0.25rem; color: var(--alert-ink); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.phi-note { margin-bottom: var(--space-sm); padding: var(--space-sm) var(--space-md); border-left: 3px solid var(--alert-ink); background: var(--alert-bg); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Controls */

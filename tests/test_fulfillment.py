@@ -69,9 +69,13 @@ def test_access_package_has_the_records_and_the_inventory_disclosures(conn, tmp_
     assert marketing["retention"].startswith("Fabledesk policy")
     assert marketing["purposes"] and marketing["sources"] and marketing["categories"]
     assert by_store["users"]["records"][0]["account_number"] == ALEX_ACCOUNT
+    assert {key: store["may_contain_phi"] for key, store in by_store.items()} == {
+        "users": False, "analytics": False, "tickets": True, "marketing": False,
+    }  # fmt: skip
 
     summary = (folder / "summary.md").read_text(encoding="utf-8")
     assert "Who else receives it" in summary and "TCK-5001" in summary
+    assert summary.count("Health information:") == 1
     assert get_request(conn, request_id)["status"] == "fulfilling"
     assert {row["action"] for row in actions(conn, request_id)} == {"export"}
     log = json.dumps([dict(row) for row in events(conn, request_id)])

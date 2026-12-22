@@ -35,6 +35,7 @@ from dsr_pipeline.display import (
     request_dates,
 )
 from dsr_pipeline.intake import create_request
+from dsr_pipeline.inventory import load_inventory
 from dsr_pipeline.jurisdictions import suggest_jurisdiction
 from dsr_pipeline.models import JURISDICTIONS, MVP_REQUEST_TYPES
 from dsr_pipeline.paths import repo_root
@@ -134,12 +135,20 @@ def create_app(db_path: str | Path | None = None) -> Flask:
     def detail(ref: str):
         row = find_by_ref(_db(), ref)
         events = list_events(_db(), row["id"])
+        discoveries = list_discoveries(_db(), row["id"])
+        inventory = load_inventory()
+        phi_stores = {
+            store_id: inventory.store(store_id)
+            for store_id in inventory.phi_store_ids()
+            if any(hit["store"] == store_id for hit in discoveries)
+        }
         return render_template(
             "detail.html",
             row=row,
             dates=request_dates(row, now=utc_now()),
             events=events,
-            discoveries=list_discoveries(_db(), row["id"]),
+            discoveries=discoveries,
+            phi_stores=phi_stores,
             searched=any(event["event_type"] == "discovery_completed" for event in events),
         )
 

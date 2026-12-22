@@ -43,6 +43,7 @@ stores:
   - id: users
     name: Account directory
     sensitivity: account
+    may_contain_phi: false
     file: data/synthetic/users.csv
     format: csv
     system_stood_in_for: "The Fabledesk account database"
@@ -78,6 +79,7 @@ stores:
   - id: analytics
     name: Product analytics
     sensitivity: usage
+    may_contain_phi: false
     file: data/synthetic/analytics_events.json
     format: json
     record_list_key: events
@@ -103,6 +105,8 @@ stores:
   - id: tickets
     name: Support tickets
     sensitivity: support_content
+    may_contain_phi: true
+    phi_note: "An Acme Health ticket can quote a patient id or a reason for visit. Share or delete only what the request needs, and do not copy ticket text into notes, letters, or the audit log."
     file: data/synthetic/support_tickets.csv
     format: csv
     system_stood_in_for: "The ticket desk"
@@ -132,6 +136,7 @@ stores:
   - id: marketing
     name: Marketing list
     sensitivity: marketing
+    may_contain_phi: false
     file: data/synthetic/marketing_list.csv
     format: csv
     system_stood_in_for: "The mailing and advertising list"

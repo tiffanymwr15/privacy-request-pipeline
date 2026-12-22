@@ -56,6 +56,15 @@ def test_a_letter_is_not_sent_until_a_second_person_approves_it(conn, tmp_path):
     assert '"body_sha256"' in sent["payload_json"] and '"drafted_by":"sam"' in sent["payload_json"]
 
 
+def test_an_access_letter_counts_every_record_in_the_package(conn, tmp_path):
+    request_id = reviewed(conn)
+    fulfill_access(conn, request_id, actor="sam", at=NOW, outbox=tmp_path)
+    letter_id = draft_letter(conn, request_id, "fulfillment", actor="sam", at=NOW)
+
+    assert "- Product analytics: 3 records" in body(conn, letter_id)
+    assert "- Account directory: 1 record\n" in body(conn, letter_id)
+
+
 def test_the_log_keeps_a_hash_of_the_letter_not_the_text(conn, tmp_path):
     request_id = make_request(conn, request_type="opt_out")
     letter_id = draft_letter(conn, request_id, "acknowledgment", actor="sam", at=NOW)

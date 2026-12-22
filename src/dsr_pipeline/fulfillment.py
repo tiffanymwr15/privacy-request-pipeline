@@ -60,7 +60,8 @@ def fulfill_access(
 
         counts = {store: len(records) for store, records in person.items() if records}
         for store, count in counts.items():
-            _action(conn, request_id, store, "export", f"{count} records in the package", at)
+            for _ in range(count):
+                _action(conn, request_id, store, "export", "added to the package", at)
         append_event(
             conn,
             request_id=request_id,
@@ -432,6 +433,7 @@ def _access_package(
                     for item in store.recipients
                 ],
                 "retention": store.retention,
+                "may_contain_phi": store.may_contain_phi,
                 "records": [row for _key, row in records],
             }
         )
@@ -473,6 +475,11 @@ def _summary(package: dict[str, Any]) -> str:
             + "."
         )
         lines.append(f"How long it is kept: {store['retention']}")
+        if store["may_contain_phi"]:
+            lines.append(
+                "Health information: these records can include patient details a customer "
+                "quoted, such as a patient id or a reason for visit."
+            )
         for number, record in enumerate(store["records"], start=1):
             lines += ["", f"Record {number}:"]
             lines += [f"- {field}: {value}" for field, value in record.items() if value != ""]

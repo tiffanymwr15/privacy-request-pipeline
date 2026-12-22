@@ -32,6 +32,8 @@ class Store:
     sources: tuple[str, ...] = ()
     recipients: tuple[str, ...] = ()
     retention: str = ""
+    may_contain_phi: bool = False
+    phi_note: str = ""
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,9 @@ class Inventory:
             if item.id == store_id:
                 return item
         raise KeyError(store_id)
+
+    def phi_store_ids(self) -> tuple[str, ...]:
+        return tuple(store.id for store in self.stores if store.may_contain_phi)
 
     def processor(self, processor_id: str) -> Processor:
         for item in self.processors:
@@ -78,6 +83,11 @@ def load_inventory(path: Path | None = None) -> Inventory:
         unknown = set(raw["recipients"]) - known
         if unknown:
             raise ValueError(f"store {raw['id']} names unknown recipients {sorted(unknown)}")
+        phi = raw.get("may_contain_phi")
+        if not isinstance(phi, bool):
+            raise ValueError(f"store {raw['id']} must set may_contain_phi to true or false")
+        if phi and not raw.get("phi_note"):
+            raise ValueError(f"store {raw['id']} may contain PHI, so it needs a phi_note")
         stores.append(
             Store(
                 id=raw["id"],
@@ -96,6 +106,8 @@ def load_inventory(path: Path | None = None) -> Inventory:
                 sources=tuple(raw["sources"]),
                 recipients=tuple(raw["recipients"]),
                 retention=raw["retention"],
+                may_contain_phi=phi,
+                phi_note=raw.get("phi_note", ""),
             )
         )
     found_ids = tuple(store.id for store in stores)
