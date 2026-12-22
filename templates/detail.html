@@ -49,7 +49,7 @@
     </form>
   {% elif row.status == "pending_review" %}
     <h2>Review the records</h2>
-    <p>The search is finished. Fulfillment and letters are not built yet, so this is the last step for now.</p>
+    <p>The search is finished. Fulfillment and letters run from the command line for now.</p>
   {% elif row.status == "closed" %}
     <h2>Nothing left to do</h2>
     <p>{{ row.outcome | label }}</p>
@@ -63,10 +63,13 @@
     <section>
       <h2>Records found</h2>
       {% if discoveries %}
+      {% for store in phi_stores.values() %}
+      <p class="phi-note"><strong>{{ store.name }} may contain PHI.</strong> {{ store.phi_note }}</p>
+      {% endfor %}
       <table class="stacks" role="table">
         <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Store</th><th role="columnheader" scope="col">Record</th><th role="columnheader" scope="col">What it is</th></tr></thead>
         <tbody role="rowgroup">{% for hit in discoveries %}
-          <tr role="row"><td role="cell" data-label="Store">{{ hit.store | label }}</td><td role="cell" data-label="Record" class="wraps">{{ hit.record_key }}</td><td role="cell" data-label="What it is">{{ hit.excerpt }}</td></tr>{% endfor %}
+          <tr role="row"><td role="cell" data-label="Store">{{ hit.store | label }}{% if hit.store in phi_stores %}<br><span class="flag">May contain PHI</span>{% endif %}</td><td role="cell" data-label="Record" class="wraps">{{ hit.record_key }}</td><td role="cell" data-label="What it is">{{ hit.excerpt }}</td></tr>{% endfor %}
         </tbody>
       </table>
       {% else %}

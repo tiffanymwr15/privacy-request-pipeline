@@ -38,6 +38,8 @@ These files are never edited. Deletion and opt-out are recorded in the `store_ch
 
 Acme staff open tickets when they need help with the product. A ticket can quote intake details, such as a patient id or a reason for visit. That quoted text is protected health information stored in Fabledesk's ticket file. The sample tickets in `data/synthetic/support_tickets.csv` do not include it. Access and deletion of a ticket still apply only to that file.
 
+Every store in `config/inventory.yaml` sets `may_contain_phi`. Only support tickets set it to true, and that store also has a `phi_note` saying how to handle the text. When a ticket is found, the request page, `show`, and the privacy-lead list mark it "May contain PHI". The discovery event records which stores were flagged by name, never the ticket text. The access package marks the store and adds a line about health information. The flag is a handling warning. It is not a HIPAA deadline, and it does not change which records are deleted or kept.
+
 Parchment Mail, Lantern Metrics, Quill Archive, and Cedar Ads are fictional. Cedar Ads is the only one marked as a sale or share recipient. The others are processors.
 
 ## Retention

@@ -67,7 +67,10 @@ def test_cli_runs_a_request_from_intake_to_review(db_path, capsys):
     assert main([*db, "assign", *ref, "--owner", "lee"]) == 0
     assert main([*db, "list"]) == 0
     assert main([*db, "show", "dsr-2026-0001"]) == 0
-    assert "TCK-5001" in capsys.readouterr().out
+    shown = capsys.readouterr().out
+    assert re.search(r"TCK-5001 .*\[may contain PHI\]", shown)
+    assert not re.search(r"EVT-7001 .*PHI", shown)
+    assert "PHI handling, Support tickets: An Acme Health ticket" in shown
     assert main([*db, "show", "DSR-2026-9999"]) == 1
     assert (rows(db_path)[0]["status"], rows(db_path)[0]["owner"]) == ("pending_review", "lee")
 
@@ -113,7 +116,10 @@ def test_web_form_runs_a_request_from_intake_to_review(client, db_path):
     assert rows(db_path)[0]["received_at"] == "2026-03-02T15:00:00Z"
 
     url = "/requests/DSR-2026-0001"
-    assert "TCK-5001" in post(client, f"{url}/discover", {"operator": "sam"}).get_data(as_text=True)
+    page = post(client, f"{url}/discover", {"operator": "sam"}).get_data(as_text=True)
+    assert "TCK-5001" in page
+    assert page.count('<span class="flag">May contain PHI</span>') == 1
+    assert "Support tickets may contain PHI." in page
     page = post(client, f"{url}/assign", {"operator": "sam", "owner": "lee"})
     assert "Owner changed from pat to lee." in page.get_data(as_text=True)
     assert "DSR-2026-0001" in client.get("/").get_data(as_text=True)

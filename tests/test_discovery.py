@@ -30,7 +30,10 @@ def test_the_demo_person_is_found_in_all_four_stores(conn):
     assert get_request(conn, request_id)["status"] == "pending_review"
     last = events(conn, request_id)[-1]
     assert last["event_type"] == "discovery_completed"
-    assert json.loads(last["payload_json"])["records_by_store"] == counts
+    payload = json.loads(last["payload_json"])
+    assert payload["records_by_store"] == counts
+    assert payload["phi_possible"] == ["tickets"]
+    assert last["summary"].endswith("May contain PHI: Support tickets.")
 
 
 def test_an_unknown_email_finds_nothing_and_still_finishes(conn):
@@ -38,6 +41,9 @@ def test_an_unknown_email_finds_nothing_and_still_finishes(conn):
     counts = run_discovery(conn, request_id, actor="sam", at=NOW)
     assert counts == {"users": 0, "analytics": 0, "tickets": 0, "marketing": 0}
     assert get_request(conn, request_id)["status"] == "pending_review"
+    last = events(conn, request_id)[-1]
+    assert json.loads(last["payload_json"])["phi_possible"] == []
+    assert "PHI" not in last["summary"]
 
 
 def test_an_opt_out_finds_someone_who_has_no_account(conn):

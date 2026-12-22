@@ -70,6 +70,12 @@ def run_discovery(
                     ),
                 )
         counts = {store: len(hits) for store, hits in found.items()}
+        inventory = load_inventory()
+        phi_stores = [store for store in inventory.phi_store_ids() if counts.get(store)]
+        summary = f"Searched {len(counts)} stores. Records found: {sum(counts.values())}."
+        if phi_stores:
+            names = ", ".join(inventory.store(store).name for store in phi_stores)
+            summary += f" May contain PHI: {names}."
         transition(
             conn,
             request_id,
@@ -77,7 +83,7 @@ def run_discovery(
             actor="system",
             at=at,
             event_type="discovery_completed",
-            summary=f"Searched {len(counts)} stores. Records found: {sum(counts.values())}.",
-            payload={"records_by_store": counts},
+            summary=summary,
+            payload={"records_by_store": counts, "phi_possible": phi_stores},
         )
         return counts

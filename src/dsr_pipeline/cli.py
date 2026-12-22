@@ -19,6 +19,7 @@ from dsr_pipeline.fulfillment import (
     fulfill_opt_out,
 )
 from dsr_pipeline.intake import create_request
+from dsr_pipeline.inventory import load_inventory
 from dsr_pipeline.jurisdictions import suggest_jurisdiction
 from dsr_pipeline.letters import (
     LetterNotFound,
@@ -40,6 +41,8 @@ from dsr_pipeline.requests import (
 )
 from dsr_pipeline.timeutil import parse_utc, utc_now
 from dsr_pipeline.verification import check_identity
+
+PHI_MARK = "  [may contain PHI]"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -90,8 +93,9 @@ def _discover(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     request = find_by_ref(conn, args.ref)
     counts = run_discovery(conn, request["id"], actor=args.operator, at=utc_now())
     print(f"{request['external_ref']}: searched {len(counts)} stores")
+    phi = load_inventory().phi_store_ids()
     for store, count in counts.items():
-        print(f"  {store:<10} {count}")
+        print(f"  {store:<10} {count}{PHI_MARK if store in phi and count else ''}")
     return 0
 
 
@@ -116,9 +120,11 @@ def _fulfill(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
         )
         if result.status == "needs_decision":
             print(f"{ref}: escalated. A privacy lead must decide these records:")
+            phi = load_inventory().phi_store_ids()
             for proposal in result.waiting:
                 assert proposal.rule is not None
-                print(f"  {proposal.store}:{proposal.record_key}  rule {proposal.rule.id}")
+                mark = PHI_MARK if proposal.store in phi else ""
+                print(f"  {proposal.store}:{proposal.record_key}  rule {proposal.rule.id}{mark}")
             print("  Run again with --decide STORE:KEY=retain or --decide STORE:KEY=delete")
             return 0
         print(f"{ref}: deleted {result.deleted}, kept {result.retained} under exemptions")
@@ -208,8 +214,13 @@ def _show(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     found = list_discoveries(conn, request["id"])
     if found:
         print("Records found")
+        inventory = load_inventory()
         for hit in found:
-            print(f"  {hit['store']:<10} {hit['record_key']:<34} {hit['excerpt']}")
+            mark = PHI_MARK if hit["store"] in inventory.phi_store_ids() else ""
+            print(f"  {hit['store']:<10} {hit['record_key']:<34} {hit['excerpt']}{mark}")
+        for store_id in sorted({hit["store"] for hit in found} & set(inventory.phi_store_ids())):
+            store = inventory.store(store_id)
+            print(f"  PHI handling, {store.name}: {store.phi_note}")
     done = conn.execute(
         "SELECT * FROM fulfillment_actions WHERE request_id = ? ORDER BY id", (request["id"],)
     ).fetchall()
