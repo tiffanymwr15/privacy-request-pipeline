@@ -8,7 +8,7 @@ Synthetic data only. This project does not use real personal data, and it does n
 
 ## Status
 
-Milestone 3: a request can go from intake to close. Access builds a package. Deletion applies written exemption rules. Opt-out turns off sale and sharing. Every letter needs a second person's approval before it is sent. Every step goes in an append-only audit log. The local web page covers intake through discovery, and flags records that may contain PHI. Fulfillment and letters are command line only for now. The reporting dashboard is not built yet.
+Milestone 3: a request can go from intake to close. Access builds a package. Deletion applies written exemption rules. Opt-out turns off sale and sharing. Every letter needs a second person's approval before it is sent. Every step goes in an append-only audit log. The local web pages cover intake through close, and flag records that may contain PHI. The reporting dashboard is not built yet.
 
 Counting rules and the internal SLO numbers are in [docs/SLO_POLICY.md](docs/SLO_POLICY.md). The four synthetic stores are described in [docs/DATA_INVENTORY.md](docs/DATA_INVENTORY.md). The rules for keeping records after a deletion request are in [docs/DELETION_EXEMPTIONS.md](docs/DELETION_EXEMPTIONS.md).
 
@@ -55,6 +55,8 @@ Open the web pages at http://127.0.0.1:5000:
 ```text
 .venv\Scripts\python -m dsr_pipeline.app
 ```
+
+The request page is enough to fulfill, rule on an escalated deletion, draft and approve letters, and close or deny. The same rules as the command line apply: a second person approves each letter, and a request cannot close or be denied without that sent letter.
 
 Or use the command line. Alex Rivera is a synthetic person who is in all four stores:
 

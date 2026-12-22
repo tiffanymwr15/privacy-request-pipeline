@@ -63,7 +63,7 @@ All four people are synthetic. Their records are in `data/synthetic/`.
 | Casey Moreno | Account, open ticket `TCK-5006` | **Denied.** Both records are kept under EX-SERVICE. A denial letter explains why and when to ask again. |
 | Avery Shah | Flagged account, 1 product event, 1 closed ticket, 1 marketing row | **Escalated.** Nothing is deleted until a privacy lead rules on the account. If the lead rules retain, the request is partially fulfilled and only the account number and flag remain. If the lead rules delete, all four records go. |
 
-Run the Avery example from the command line:
+The same Avery example can be run from the request page: record the deletion, search, apply the deletion rules, save the privacy-lead ruling, draft the fulfillment letter, have a second person approve it, then close. From the command line:
 
 ```text
 .venv\Scripts\python -m dsr_pipeline.cli intake --type deletion --jurisdiction ccpa_cpra --email avery.shah@fabledesk.example --name "Avery Shah (synthetic)" --account-number FD-10047 --owner privacy-ops --operator sam
