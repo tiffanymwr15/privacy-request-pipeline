@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from helpers import ALEX, ALEX_ACCOUNT
+from helpers import ALEX, ALEX_ACCOUNT, AVERY, CASEY
 
 from dsr_pipeline.app import create_app
 from dsr_pipeline.cli import main
@@ -29,8 +29,13 @@ def db_path(tmp_path):
 
 
 @pytest.fixture
-def client(db_path):
-    return create_app(db_path).test_client()
+def outbox(tmp_path):
+    return tmp_path / "outbox"
+
+
+@pytest.fixture
+def client(db_path, outbox):
+    return create_app(db_path, outbox).test_client()
 
 
 def post(client, url, data):
@@ -184,3 +189,147 @@ def test_web_pages_escape_what_people_type(client, db_path):
     conn = open_db(db_path)
     assert find_by_ref(conn, "DSR-2026-0001")["requester_name"].startswith("<script>")
     conn.close()
+
+
+def _open_reviewed(client, db_path, form):
+    post(client, "/intake", form)
+    ref = rows(db_path)[0]["external_ref"]
+    url = f"/requests/{ref}"
+    if form["request_type"] != "opt_out":
+        post(client, f"{url}/verify", {"operator": "sam", "account_number": form["account_number"]})
+    post(client, f"{url}/discover", {"operator": "sam"})
+    return ref, url
+
+
+def test_web_runs_an_access_request_from_review_to_close(client, db_path, outbox):
+    ref, url = _open_reviewed(client, db_path, FORM)
+    page = client.get(url).get_data(as_text=True)
+    assert "Build the access package" in page
+    assert "Support tickets may contain PHI." in page
+
+    page = post(client, f"{url}/fulfill", {"operator": "sam"}).get_data(as_text=True)
+    assert "Access package built with 6 records." in page
+    assert "Draft the fulfillment letter" in page
+    assert (outbox / "packages" / ref / "access-package.json").is_file()
+
+    page = post(client, f"{url}/close", {"operator": "sam"}).get_data(as_text=True)
+    assert "Send an approved fulfillment letter first." in page
+    assert rows(db_path)[0]["status"] == "fulfilling"
+
+    page = post(
+        client, f"{url}/draft-letter", {"operator": "sam", "letter_type": "fulfillment"}
+    ).get_data(as_text=True)
+    assert "letter 1 drafted" in page
+    assert "Product analytics: 3 records" in page
+    assert "Approve the fulfillment letter" in page
+
+    page = post(client, f"{url}/letters/1/approve", {"operator": "sam"}).get_data(as_text=True)
+    assert "The person who drafted a letter cannot approve it." in page
+    page = post(client, f"{url}/letters/1/approve", {"operator": "lee"}).get_data(as_text=True)
+    assert "approved and written to the outbox" in page
+    assert "Close the request" in page
+    assert (outbox / "letters" / f"{ref}-001-fulfillment.txt").is_file()
+
+    page = post(client, f"{url}/close", {"operator": "sam"}).get_data(as_text=True)
+    assert "Closed as fulfilled." in page
+    assert rows(db_path)[0]["outcome"] == "fulfilled"
+
+
+def test_web_runs_the_escalated_deletion_example_to_close(client, db_path, outbox):
+    email, number = AVERY
+    form = FORM | {
+        "request_type": "deletion",
+        "email": email,
+        "name": "Avery Shah (synthetic)",
+        "account_number": number,
+    }
+    ref, url = _open_reviewed(client, db_path, form)
+    page = post(client, f"{url}/fulfill", {"operator": "sam"}).get_data(as_text=True)
+    assert "Escalated to a privacy lead" in page
+    assert "Privacy lead decision" in page
+    assert f"users · {email}" in page or email in page
+    assert "EX-SECURITY" in page
+    assert "A privacy lead must decide" in page
+    assert rows(db_path)[0]["status"] == "pending_review"
+    assert rows(db_path)[0]["escalated"] == 1
+
+    page = post(
+        client,
+        f"{url}/fulfill",
+        {
+            "operator": "lead",
+            "store": "users",
+            "record_key": email,
+            "ruling_0": "retain",
+        },
+    ).get_data(as_text=True)
+    assert "Deleted 3 records. Kept 1 under exemptions." in page
+    assert "EX-SECURITY" in page
+    assert "lead" in page
+    assert "A privacy lead must decide" not in page
+    assert "Draft the fulfillment letter" in page
+
+    post(client, f"{url}/draft-letter", {"operator": "sam", "letter_type": "fulfillment"})
+    page = client.get(url).get_data(as_text=True)
+    assert "Rule EX-SECURITY, Fraud signal on the account:" in page
+    post(client, f"{url}/letters/1/approve", {"operator": "lee"})
+    page = post(client, f"{url}/close", {"operator": "sam"}).get_data(as_text=True)
+    assert "Closed as partially fulfilled." in page
+    assert rows(db_path)[0]["outcome"] == "partially_fulfilled"
+
+
+def test_web_denies_only_after_an_approved_denial_letter(client, db_path):
+    email, number = CASEY
+    form = FORM | {
+        "request_type": "deletion",
+        "email": email,
+        "name": "Casey Moreno (synthetic)",
+        "account_number": number,
+    }
+    ref, url = _open_reviewed(client, db_path, form)
+    page = post(client, f"{url}/fulfill", {"operator": "sam"}).get_data(as_text=True)
+    assert "Deleted 0 records. Kept 2 under exemptions." in page
+    assert "Draft the denial letter" in page
+
+    page = post(client, f"{url}/deny", {"operator": "sam"}).get_data(as_text=True)
+    assert "Send an approved denial letter first." in page
+    assert rows(db_path)[0]["status"] == "pending_review"
+
+    page = post(
+        client,
+        f"{url}/draft-letter",
+        {
+            "operator": "sam",
+            "letter_type": "denial",
+            "reason": "Your support ticket is still open, so we need these records to finish it.",
+        },
+    ).get_data(as_text=True)
+    assert "EX-SERVICE" in page
+    post(client, f"{url}/letters/1/approve", {"operator": "lee"})
+    page = post(client, f"{url}/deny", {"operator": "sam"}).get_data(as_text=True)
+    assert "Closed as denied." in page
+    assert rows(db_path)[0]["outcome"] == "denied"
+
+
+def test_web_letter_reject_needs_a_reason_and_a_second_person_can_send_it_back(client, db_path):
+    ref, url = _open_reviewed(client, db_path, FORM)
+    post(client, f"{url}/fulfill", {"operator": "sam"})
+    post(client, f"{url}/draft-letter", {"operator": "sam", "letter_type": "fulfillment"})
+    page = post(client, f"{url}/letters/1/reject", {"operator": "lee", "reason": ""}).get_data(
+        as_text=True
+    )
+    assert "Reason is required." in page
+    page = post(
+        client, f"{url}/letters/1/reject", {"operator": "lee", "reason": "Wrong record count"}
+    ).get_data(as_text=True)
+    assert "rejected" in page.lower()
+    assert "Draft the fulfillment letter" in page
+
+
+def test_web_fulfillment_pages_keep_the_phi_warning_on_ticket_hits(client, db_path):
+    ref, url = _open_reviewed(client, db_path, FORM)
+    post(client, f"{url}/fulfill", {"operator": "sam"})
+    page = client.get(url).get_data(as_text=True)
+    assert page.count('<span class="flag">May contain PHI</span>') >= 1
+    assert "Support tickets may contain PHI." in page
+    assert "do not copy ticket text into notes, letters, or the audit log" in page

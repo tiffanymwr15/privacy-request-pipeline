@@ -7,6 +7,25 @@
 </div>
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {% endmacro %}
+{% macro approve_fields(letter, prefix) %}
+<p>Letter {{ letter.id }} was drafted by {{ letter.drafted_by }}. A different person must approve it. Approval writes it to the outbox and marks it sent.</p>
+<details>
+  <summary>Read letter {{ letter.id }}</summary>
+  <pre class="letter-body">{{ letter.body }}</pre>
+</details>
+<form method="post" action="{{ url_for('approve', ref=row.external_ref, letter_id=letter.id) }}" class="inline" autocomplete="off">
+  {{ operator_field(prefix ~ "_approve_operator") }}
+  <button type="submit">Approve and send</button>
+</form>
+<form method="post" action="{{ url_for('reject', ref=row.external_ref, letter_id=letter.id) }}" class="stack" autocomplete="off">
+  <div class="field">
+    <label for="{{ prefix }}_reject_reason">Reason for sending it back</label>
+    <textarea id="{{ prefix }}_reject_reason" name="reason" required></textarea>
+  </div>
+  {{ operator_field(prefix ~ "_reject_operator") }}
+  <button type="submit" class="quiet">Reject letter</button>
+</form>
+{% endmacro %}
 {% block main %}
 <div class="page-head">
   <div>
@@ -23,13 +42,13 @@
     {% else %}
     <p class="days">{{ dates.days_left | days_left_phrase }}</p>
     <dl>
-      <div><dt>Legal due</dt><dd>{{ dates.legal_due_on | day }}</dd></div>
+      <div><dt>Legal due</dt><dd>{{ dates.legal_due_on | day }}{% if row.extended_due_at %} (extended){% endif %}</dd></div>
       <div><dt>Internal due</dt><dd>{{ dates.slo_due_on | day }}</dd></div>
     </dl>
     {% endif %}
   </div>
   <div class="next">
-  {% if row.status in ("identity_pending", "identity_failed") %}
+  {% if step and step.kind == "verify" %}
     <h2>{{ "Check identity again" if row.status == "identity_failed" else "Check identity" }}</h2>
     <p>The account number must match the requester's email. It is checked and never saved.</p>
     <form method="post" action="{{ url_for('verify', ref=row.external_ref) }}" class="inline" autocomplete="off">
@@ -40,17 +59,83 @@
       {{ operator_field("verify_operator") }}
       <button type="submit">Check identity</button>
     </form>
-  {% elif row.status == "identity_verified" or (row.identity_status == "not_required" and row.status in ("received", "acknowledged")) %}
+  {% elif step and step.kind == "discover" %}
     <h2>Search the four stores</h2>
     <p>Looks for this person in accounts, analytics, tickets, and marketing.</p>
     <form method="post" action="{{ url_for('discover', ref=row.external_ref) }}" class="inline" autocomplete="off">
       {{ operator_field("discover_operator") }}
       <button type="submit">Search for records</button>
     </form>
-  {% elif row.status == "pending_review" %}
-    <h2>Review the records</h2>
-    <p>The search is finished. Fulfillment and letters run from the command line for now.</p>
-  {% elif row.status == "closed" %}
+  {% elif step and step.kind == "fulfill" %}
+    <h2>
+      {% if row.request_type == "access" %}Build the access package
+      {% elif row.request_type == "opt_out" %}Apply the opt-out
+      {% else %}Apply the deletion rules{% endif %}
+    </h2>
+    <p>
+      {% if row.request_type == "access" %}Writes the package to the outbox. The letter comes after that.
+      {% elif row.request_type == "opt_out" %}Turns off sale and sharing. Nothing is sent to a partner.
+      {% else %}Deletes what no written rule covers. A fraud signal waits for a privacy lead, and nothing is deleted until then.{% endif %}
+    </p>
+    <form method="post" action="{{ url_for('fulfill', ref=row.external_ref) }}" class="inline" autocomplete="off">
+      {{ operator_field("fulfill_operator") }}
+      <button type="submit">
+        {% if row.request_type == "access" %}Build package
+        {% elif row.request_type == "opt_out" %}Apply opt-out
+        {% else %}Apply deletion rules{% endif %}
+      </button>
+    </form>
+  {% elif step and step.kind == "decide" %}
+    <h2>Privacy lead decision</h2>
+    <p>Nothing is deleted until a named person rules on each flagged record: retain or delete.</p>
+    <form method="post" action="{{ url_for('fulfill', ref=row.external_ref) }}" class="stack" autocomplete="off">
+      {% for proposal in waiting %}
+      <fieldset class="ruling">
+        <legend>{{ proposal.store | label }} · {{ proposal.record_key }}{% if proposal.store in phi_stores %} <span class="flag">May contain PHI</span>{% endif %}</legend>
+        <p class="hint">Rule {{ proposal.rule.id }}, {{ proposal.rule.name }}.</p>
+        <input type="hidden" name="store" value="{{ proposal.store }}">
+        <input type="hidden" name="record_key" value="{{ proposal.record_key }}">
+        <div class="choices">
+          <label><input type="radio" name="ruling_{{ loop.index0 }}" value="retain" required> Retain</label>
+          <label><input type="radio" name="ruling_{{ loop.index0 }}" value="delete" required> Delete</label>
+        </div>
+      </fieldset>
+      {% endfor %}
+      {{ operator_field("decide_operator") }}
+      <button type="submit">Save rulings</button>
+    </form>
+  {% elif step and step.kind == "draft" %}
+    <h2>Draft the {{ step.letter_type | label | lower }} letter</h2>
+    <p>Someone else must approve it before it is sent. A request cannot close without that sent letter.</p>
+    <form method="post" action="{{ url_for('draft', ref=row.external_ref) }}" class="stack" autocomplete="off">
+      <input type="hidden" name="letter_type" value="{{ step.letter_type }}">
+      {% if step.letter_type in ("extension", "denial") %}
+      <div class="field">
+        <label for="draft_reason">Reason</label>
+        <textarea id="draft_reason" name="reason" required></textarea>
+      </div>
+      {% endif %}
+      {{ operator_field("draft_operator") }}
+      <button type="submit">Draft letter</button>
+    </form>
+  {% elif step and step.kind == "approve" %}
+    <h2>Approve the {{ step.letter.type | label | lower }} letter</h2>
+    {{ approve_fields(step.letter, "next") }}
+  {% elif step and step.kind == "close" %}
+    <h2>Close the request</h2>
+    <p>The fulfillment letter is sent. Closing records whether anything was kept under an exemption.</p>
+    <form method="post" action="{{ url_for('close', ref=row.external_ref) }}" class="inline" autocomplete="off">
+      {{ operator_field("close_operator") }}
+      <button type="submit">Close request</button>
+    </form>
+  {% elif step and step.kind == "deny" %}
+    <h2>Close as denied</h2>
+    <p>The denial letter, with its reasons, is sent.</p>
+    <form method="post" action="{{ url_for('deny', ref=row.external_ref) }}" class="inline" autocomplete="off">
+      {{ operator_field("deny_operator") }}
+      <button type="submit">Deny request</button>
+    </form>
+  {% elif step and step.kind == "closed" %}
     <h2>Nothing left to do</h2>
     <p>{{ row.outcome | label }}</p>
   {% endif %}
@@ -78,6 +163,91 @@
     </section>
     {% endif %}
 
+    {% if waiting %}
+    <section>
+      <h2>Waiting for a privacy lead</h2>
+      <p>These records need a retain or delete ruling. Nothing has been deleted yet.</p>
+      {% for store in waiting_phi.values() %}
+      <p class="phi-note"><strong>{{ store.name }} may contain PHI.</strong> {{ store.phi_note }}</p>
+      {% endfor %}
+      <table class="stacks" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Store</th><th role="columnheader" scope="col">Record</th><th role="columnheader" scope="col">Rule</th></tr></thead>
+        <tbody role="rowgroup">{% for proposal in waiting %}
+          <tr role="row"><td role="cell" data-label="Store">{{ proposal.store | label }}{% if proposal.store in phi_stores %}<br><span class="flag">May contain PHI</span>{% endif %}</td><td role="cell" data-label="Record" class="wraps">{{ proposal.record_key }}</td><td role="cell" data-label="Rule">{{ proposal.rule.id }}, {{ proposal.rule.name }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+
+    {% if actions %}
+    <section>
+      <h2>Fulfillment</h2>
+      <table class="stacks" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Store</th><th role="columnheader" scope="col">Action</th><th role="columnheader" scope="col">Result</th></tr></thead>
+        <tbody role="rowgroup">{% for action in actions %}
+          <tr role="row"><td role="cell" data-label="Store">{{ action.store | label }}{% if action.store in phi_stores %}<br><span class="flag">May contain PHI</span>{% endif %}</td><td role="cell" data-label="Action">{{ action.action | label }}</td><td role="cell" data-label="Result">{{ action.result }}{% if action.exemption_code %} ({{ action.exemption_code }}){% endif %}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+
+    {% if exemptions %}
+    <section>
+      <h2>Exemptions applied</h2>
+      <table class="stacks" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Rule</th><th role="columnheader" scope="col">Store</th><th role="columnheader" scope="col">Decided by</th><th role="columnheader" scope="col">Why</th></tr></thead>
+        <tbody role="rowgroup">{% for item in exemptions %}
+          <tr role="row"><td role="cell" data-label="Rule">{{ item.rule_id }}</td><td role="cell" data-label="Store">{{ item.store | label }}</td><td role="cell" data-label="Decided by">{{ item.decided_by }}</td><td role="cell" data-label="Why">{{ item.rationale }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+
+    <section>
+      <h2>Letters</h2>
+      {% if letters %}
+      <ol class="letters">
+      {% for letter in letters %}
+        <li>
+          <p><strong>Letter {{ letter.id }}</strong> · {{ letter.type | label }} · {{ letter.approval_status | label }}</p>
+          <p class="hint">Drafted by {{ letter.drafted_by }}{% if letter.approved_by %}, approved by {{ letter.approved_by }}{% endif %}{% if letter.sent_at %}, sent {{ letter.sent_at | moment }}{% endif %}</p>
+          {% if letter.reason %}<p class="hint">Reason: {{ letter.reason }}</p>{% endif %}
+          <details>
+            <summary>Read letter {{ letter.id }}</summary>
+            <pre class="letter-body">{{ letter.body }}</pre>
+          </details>
+          {% if letter.approval_status == "pending_approval" and not (step and step.kind == "approve" and step.letter.id == letter.id) %}
+          {{ approve_fields(letter, "letter_" ~ letter.id) }}
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ol>
+      {% else %}
+      <p>No letters yet. Acknowledgment, extension, fulfillment, and denial letters all wait for a second person's approval.</p>
+      {% endif %}
+      {% if row.status != "closed" %}
+      <details>
+        <summary>{{ "Draft a different letter" if step and step.kind == "draft" else "Draft a letter" }}</summary>
+        <form method="post" action="{{ url_for('draft', ref=row.external_ref) }}" class="stack" autocomplete="off">
+          <div class="field">
+            <label for="letter_type">Type</label>
+            <select id="letter_type" name="letter_type" required>
+              <option value="">Choose</option>
+              {% for value in letter_types %}<option value="{{ value }}">{{ value | label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="letter_reason">Reason</label>
+            <textarea id="letter_reason" name="reason" aria-describedby="letter_reason_hint"></textarea>
+            <p class="hint" id="letter_reason_hint">Required for an extension or a denial.</p>
+          </div>
+          {{ operator_field("letter_operator") }}
+          <button type="submit" class="quiet">Draft letter</button>
+        </form>
+      </details>
+      {% endif %}
+    </section>
+
     <section>
       <h2>History</h2>
       <ol class="history">
@@ -97,6 +267,7 @@
       <div><dt>Received</dt><dd>{{ dates.received_on | day }}</dd></div>
       <div><dt>Acknowledge by</dt><dd>{{ dates.slo_ack_due_on | day }} (internal){% if dates.ack_due_on %}<br>{{ dates.ack_due_on | day }} (legal){% endif %}</dd></div>
       <div><dt>Owner</dt><dd>{{ row.owner }}</dd></div>
+      {% if waiting %}<div><dt>Escalated</dt><dd>A privacy lead must decide</dd></div>{% endif %}
     </dl>
     {% if row.status != "closed" %}
     <details>
@@ -110,6 +281,26 @@
         <button type="submit" class="quiet">Change owner</button>
       </form>
     </details>
+    {% if row.status in ("identity_failed", "pending_review") and not (step and step.kind == "deny") %}
+    <details>
+      <summary>Close as denied</summary>
+      <p class="hint">Needs an approved denial letter with the reasons, already sent.</p>
+      <form method="post" action="{{ url_for('deny', ref=row.external_ref) }}" autocomplete="off">
+        {{ operator_field("deny_quiet_operator") }}
+        <button type="submit" class="quiet">Deny request</button>
+      </form>
+    </details>
+    {% endif %}
+    {% if row.status == "fulfilling" and not (step and step.kind == "close") %}
+    <details>
+      <summary>Close request</summary>
+      <p class="hint">Needs an approved fulfillment letter, already sent.</p>
+      <form method="post" action="{{ url_for('close', ref=row.external_ref) }}" autocomplete="off">
+        {{ operator_field("close_quiet_operator") }}
+        <button type="submit" class="quiet">Close request</button>
+      </form>
+    </details>
+    {% endif %}
     {% endif %}
   </aside>
 </div>
