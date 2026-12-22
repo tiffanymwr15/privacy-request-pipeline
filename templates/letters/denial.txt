@@ -1,0 +1,23 @@
+Dear {{ name }},
+
+We cannot complete your {{ request_phrase }}, received on {{ received_on }}.
+
+Why: {{ reason }}
+{% if identity_failed %}
+
+We could not confirm that the request came from the account holder. If you send a new request with the account number for the email you used, we will check it again.
+{% endif %}
+{% if retained %}
+
+We are keeping these records, and here is why.
+{% include "_kept.txt" %}
+{% endif %}
+
+{% if jurisdiction == "gdpr" %}
+You have the right to lodge a complaint with a supervisory authority and to seek a judicial remedy.
+{% elif jurisdiction == "pipeda" %}
+You have the right to complain to the Privacy Commissioner of Canada.
+{% else %}
+If you disagree, reply to this letter. A privacy lead who did not make this decision will review it.
+{% endif %}
+{% include "_footer.txt" %}

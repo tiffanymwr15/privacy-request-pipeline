@@ -72,6 +72,38 @@ def test_cli_runs_a_request_from_intake_to_review(db_path, capsys):
     assert (rows(db_path)[0]["status"], rows(db_path)[0]["owner"]) == ("pending_review", "lee")
 
 
+def test_cli_runs_an_escalated_deletion_to_close(db_path, tmp_path, capsys):
+    db = ["--db", str(db_path), "--outbox", str(tmp_path / "outbox")]
+    avery = "avery.shah@fabledesk.example"
+    assert main([
+        *db, "intake", "--type", "deletion", "--jurisdiction", "ccpa_cpra", "--email", avery,
+        "--name", "Avery Shah (synthetic)", "--owner", "pat", "--operator", "sam",
+        "--account-number", "FD-10047",
+    ]) == 0  # fmt: skip
+    capsys.readouterr()
+    ref = rows(db_path)[0]["external_ref"]  # the year is today's
+    assert main([*db, "discover", ref, "--operator", "sam"]) == 0
+    assert main([*db, "fulfill", ref, "--operator", "sam"]) == 0
+    assert "users:avery.shah@fabledesk.example  rule EX-SECURITY" in capsys.readouterr().out
+    assert main([*db, "fulfill", ref, "--operator", "lead", "--decide", "users:oops"]) == 1
+    decide = ["--decide", f"users:{avery}=retain"]
+    assert main([*db, "fulfill", ref, "--operator", "lead", *decide]) == 0
+    assert "deleted 3, kept 1" in capsys.readouterr().out
+
+    assert main([*db, "draft-letter", ref, "--type", "fulfillment", "--operator", "sam"]) == 0
+    assert "Rule EX-SECURITY, Fraud signal on the account:" in capsys.readouterr().out
+    assert main([*db, "close", ref, "--operator", "sam"]) == 1
+    assert main([*db, "approve-letter", "1", "--operator", "sam"]) == 1
+    assert main([*db, "approve-letter", "1", "--operator", "lee"]) == 0
+    assert main([*db, "approve-letter", "7", "--operator", "lee"]) == 1
+    assert main([*db, "close", ref, "--operator", "sam"]) == 0
+    assert "closed as partially fulfilled" in capsys.readouterr().out
+    assert len(list((tmp_path / "outbox" / "letters").iterdir())) == 1
+    assert main([*db, "show", ref]) == 0
+    shown = capsys.readouterr().out
+    assert "retain_exempt" in shown and "approved by lee" in shown
+
+
 def test_web_form_runs_a_request_from_intake_to_review(client, db_path):
     assert "No requests yet" in client.get("/").get_data(as_text=True)
     page = post(client, "/intake", FORM)

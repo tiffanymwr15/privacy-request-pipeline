@@ -30,13 +30,14 @@ def test_init_db_is_repeatable_and_records_the_schema_version():
         "fulfillment_actions",
         "communications",
         "exemptions_applied",
+        "store_changes",
     } <= tables
 
 
 def test_an_old_database_is_refused_with_a_clear_message():
     conn = connect()
     init_db(conn)
-    conn.execute("UPDATE schema_meta SET version = 1")
+    conn.execute("UPDATE schema_meta SET version = ?", (SCHEMA_VERSION - 1,))
     conn.commit()
     with pytest.raises(RuntimeError, match="delete the file"):
         init_db(conn)

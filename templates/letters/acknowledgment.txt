@@ -1,0 +1,19 @@
+Dear {{ name }},
+
+We received your {{ request_phrase }} on {{ received_on }}. This letter confirms it.
+
+{% if needs_identity %}
+Before we act, we check that the request comes from the account holder. The email on the request must match one {{ company }} account, and you give us that account's number. We compare the number and then discard it.
+{% if identity_verified %}
+That check is done, and it passed.
+{% elif identity_failed %}
+That check did not pass yet. We will ask you for the account number again.
+{% else %}
+We will ask you for the account number if we do not have it yet.
+{% endif %}
+{% else %}
+An opt-out does not need an identity check. We use your email only to find the settings to change.
+{% endif %}
+
+You can expect our response by {{ legal_due_on }}. Checking your identity does not move that date.
+{% include "_footer.txt" %}

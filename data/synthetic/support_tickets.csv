@@ -4,3 +4,4 @@ TCK-5002,FD-10046,morgan.ellis@fabledesk.example,2026-04-12,,open,Synthetic: que
 TCK-5003,FD-10047,avery.shah@fabledesk.example,2026-01-09,2026-01-11,closed,Synthetic: login challenged by the fraud signal,Synthetic ticket. A login was challenged because the account fraud-signal flag was on.
 TCK-5004,FD-10043,jordan.blake@fabledesk.example,2025-12-02,2025-12-03,closed,Synthetic: teammate invite bounced,Synthetic ticket. An invite to a teammate at an example domain bounced.
 TCK-5005,FD-10044,sam.okonkwo@fabledesk.example,2026-03-18,2026-03-19,closed,Synthetic: receipt copy requested,Synthetic ticket. The account asked for another copy of a sample receipt.
+TCK-5006,FD-10049,casey.moreno@fabledesk.example,2026-02-20,,open,Synthetic: SLA timer stuck on a reopened ticket,Synthetic ticket. The SLA timer did not restart when a ticket was reopened. The fix is not released yet.

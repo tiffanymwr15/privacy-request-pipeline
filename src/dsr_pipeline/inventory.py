@@ -9,6 +9,14 @@ STORE_IDS = ("users", "analytics", "tickets", "marketing")
 
 
 @dataclass(frozen=True)
+class Processor:
+    id: str
+    name: str
+    role: str
+    purpose: str
+
+
+@dataclass(frozen=True)
 class Store:
     id: str
     name: str
@@ -19,6 +27,11 @@ class Store:
     categories: tuple[str, ...]
     record_list_key: str | None
     path: Path
+    category_examples: tuple[tuple[str, str], ...] = ()
+    purposes: tuple[str, ...] = ()
+    sources: tuple[str, ...] = ()
+    recipients: tuple[str, ...] = ()
+    retention: str = ""
 
 
 @dataclass(frozen=True)
@@ -29,12 +42,19 @@ class Inventory:
     demo_email: str
     demo_account_number: str
     stores: tuple[Store, ...]
+    processors: tuple[Processor, ...] = ()
 
     def store(self, store_id: str) -> Store:
         for item in self.stores:
             if item.id == store_id:
                 return item
         raise KeyError(store_id)
+
+    def processor(self, processor_id: str) -> Processor:
+        for item in self.processors:
+            if item.id == processor_id:
+                return item
+        raise KeyError(processor_id)
 
 
 def inventory_path() -> Path:
@@ -44,12 +64,20 @@ def inventory_path() -> Path:
 def load_inventory(path: Path | None = None) -> Inventory:
     payload = read_yaml(path or inventory_path())
     root = repo_root()
+    processors = tuple(
+        Processor(id=raw["id"], name=raw["name"], role=raw["role"], purpose=raw["purpose"])
+        for raw in payload["processors"]
+    )
+    known = {processor.id for processor in processors}
     stores: list[Store] = []
     for raw in payload["stores"]:
         relative = raw["file"]
         file_path = root / relative
         if not file_path.is_file():
             raise ValueError(f"missing synthetic file for store {raw['id']}: {file_path}")
+        unknown = set(raw["recipients"]) - known
+        if unknown:
+            raise ValueError(f"store {raw['id']} names unknown recipients {sorted(unknown)}")
         stores.append(
             Store(
                 id=raw["id"],
@@ -61,6 +89,13 @@ def load_inventory(path: Path | None = None) -> Inventory:
                 categories=tuple(item["id"] for item in raw["categories"]),
                 record_list_key=raw.get("record_list_key"),
                 path=file_path,
+                category_examples=tuple(
+                    (item["id"], item["examples"]) for item in raw["categories"]
+                ),
+                purposes=tuple(raw["purposes"]),
+                sources=tuple(raw["sources"]),
+                recipients=tuple(raw["recipients"]),
+                retention=raw["retention"],
             )
         )
     found_ids = tuple(store.id for store in stores)
@@ -75,4 +110,5 @@ def load_inventory(path: Path | None = None) -> Inventory:
         demo_email=demo["email"],
         demo_account_number=demo["account_number"],
         stores=tuple(stores),
+        processors=processors,
     )

@@ -1,0 +1,44 @@
+Dear {{ name }},
+
+We have finished your {{ request_phrase }}, received on {{ received_on }}.
+
+{% if request_type == "access" %}
+{% if exported %}
+We found records about you in these systems:
+{% for store in exported %}
+- {{ store.name }}: {{ store.count }} record{{ "s" if store.count != 1 else "" }}
+{% endfor %}
+
+The enclosed package lists each record. For each system it also says what kind of data it holds, why we have it, where it came from, who else receives it, and how long we keep it. It comes as a machine-readable file (access-package.json) and a readable summary (summary.md).
+{% else %}
+We searched all four of our systems and found no personal data about you.
+{% endif %}
+{% elif request_type == "deletion" %}
+{% if deleted %}
+We deleted these records:
+{% for store in deleted %}
+- {{ store.name }}: {{ store.count }} record{{ "s" if store.count != 1 else "" }}
+{% endfor %}
+{% else %}
+We searched all four of our systems and found no personal data about you to delete.
+{% endif %}
+{% if retained %}
+
+We kept some records. Here is what we kept and why.
+{% include "_kept.txt" %}
+{% endif %}
+{% elif request_type == "opt_out" %}
+{% if opted_out %}
+We no longer sell or share your personal data. We changed the settings on these records:
+{% for store in opted_out %}
+- {{ store.name }}: {{ store.count }} record{{ "s" if store.count != 1 else "" }}
+{% endfor %}
+{% if would_notify %}
+
+We are telling {{ would_notify | join(", ") }}, which received your data for advertising, to stop selling or sharing it.
+{% endif %}
+{% else %}
+We found no record of your email in our account directory or marketing list, so we hold nothing about you to sell or share.
+{% endif %}
+{% endif %}
+{% include "_footer.txt" %}
