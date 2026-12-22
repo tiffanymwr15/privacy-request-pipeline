@@ -5,7 +5,7 @@ systems, not production connectors.
 """
 
 from dsr_pipeline.connectors.analytics import AnalyticsConnector
-from dsr_pipeline.connectors.base import Connector, Identity, RecordHit
+from dsr_pipeline.connectors.base import Connector, Identity, RecordHit, StoreChange
 from dsr_pipeline.connectors.marketing import MarketingConnector
 from dsr_pipeline.connectors.tickets import TicketsConnector
 from dsr_pipeline.connectors.users import UsersConnector
@@ -17,4 +17,4 @@ ALL_CONNECTORS: tuple[type[Connector], ...] = (
     MarketingConnector,
 )
 
-__all__ = ["ALL_CONNECTORS", "Connector", "Identity", "RecordHit"]
+__all__ = ["ALL_CONNECTORS", "Connector", "Identity", "RecordHit", "StoreChange"]

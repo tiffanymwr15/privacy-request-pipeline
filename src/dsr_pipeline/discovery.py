@@ -1,13 +1,15 @@
 """Search every store for one requester and save what was found."""
 
 import sqlite3
+from collections.abc import Sequence
 from datetime import datetime
 
-from dsr_pipeline.connectors import ALL_CONNECTORS, Identity, RecordHit
+from dsr_pipeline.connectors import ALL_CONNECTORS, Identity, RecordHit, StoreChange
 from dsr_pipeline.db import transaction
 from dsr_pipeline.inventory import load_inventory
 from dsr_pipeline.lifecycle import transition
 from dsr_pipeline.requests import get_request
+from dsr_pipeline.store_changes import load_changes
 from dsr_pipeline.timeutil import format_utc
 from dsr_pipeline.verification import account_number_for
 
@@ -16,14 +18,16 @@ class DiscoveryError(RuntimeError):
     """A store could not be searched, so the search is not complete."""
 
 
-def find_records(identity: Identity) -> dict[str, list[RecordHit]]:
+def find_records(
+    identity: Identity, changes: Sequence[StoreChange] = ()
+) -> dict[str, list[RecordHit]]:
     """Hits by store. Every store is listed, including stores with no hits."""
 
     inventory = load_inventory()
     found: dict[str, list[RecordHit]] = {}
     for connector_type in ALL_CONNECTORS:
         try:
-            found[connector_type.store_id] = connector_type(inventory).discover(identity)
+            found[connector_type.store_id] = connector_type(inventory, changes).discover(identity)
         except Exception as exc:
             raise DiscoveryError(f"could not search the {connector_type.store_id} store") from exc
     return found
@@ -44,7 +48,9 @@ def run_discovery(
         request = get_request(conn, request_id)
         email = request["requester_email"]
         verified = request["identity_status"] == "verified"
-        found = find_records(Identity(email, account_number_for(email) if verified else None))
+        changes = load_changes(conn)
+        number = account_number_for(email, changes) if verified else None
+        found = find_records(Identity(email, number), changes)
         for hits in found.values():
             for hit in hits:
                 conn.execute(

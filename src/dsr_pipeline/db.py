@@ -17,15 +17,18 @@ from dsr_pipeline.models import (
     IDENTITY_RESULTS,
     IDENTITY_STATUSES,
     JURISDICTIONS,
+    LETTER_TYPES,
     OUTCOMES,
     REQUEST_TYPES,
     STATUSES,
+    STORE_CHANGES,
 )
 from dsr_pipeline.paths import repo_root
 
 
 # 2: requests.owner.
-SCHEMA_VERSION = 2
+# 3: store_changes; communications.drafted_by and reason.
+SCHEMA_VERSION = 3
 
 
 def _quoted(values: tuple[str, ...]) -> str:
@@ -140,10 +143,12 @@ CREATE TABLE IF NOT EXISTS fulfillment_actions (
 CREATE TABLE IF NOT EXISTS communications (
     id INTEGER PRIMARY KEY,
     request_id INTEGER NOT NULL REFERENCES requests(id),
-    type TEXT NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ({_quoted(LETTER_TYPES)})),
     template_or_model TEXT NOT NULL,
     body TEXT NOT NULL,
+    reason TEXT,
     approval_status TEXT NOT NULL CHECK (approval_status IN ({_quoted(APPROVAL_STATUSES)})),
+    drafted_by TEXT,
     approved_by TEXT,
     approved_at TEXT,
     outbox_path TEXT,
@@ -159,6 +164,18 @@ CREATE TABLE IF NOT EXISTS exemptions_applied (
     rationale TEXT NOT NULL,
     decided_by TEXT NOT NULL,
     decided_at TEXT NOT NULL
+);
+
+-- The synthetic files are committed fixtures. Deletion and opt-out are applied
+-- here, and the connectors read the files through these rows.
+CREATE TABLE IF NOT EXISTS store_changes (
+    id INTEGER PRIMARY KEY,
+    request_id INTEGER NOT NULL REFERENCES requests(id),
+    store TEXT NOT NULL,
+    record_key TEXT NOT NULL,
+    change TEXT NOT NULL CHECK (change IN ({_quoted(STORE_CHANGES)})),
+    kept_fields TEXT,
+    changed_at TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status);

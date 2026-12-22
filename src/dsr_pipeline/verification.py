@@ -9,14 +9,20 @@ identity proofing.
 """
 
 import sqlite3
+from collections.abc import Sequence
 from datetime import datetime
 
-from dsr_pipeline.connectors.base import normalize_account_number, normalize_email
+from dsr_pipeline.connectors.base import (
+    StoreChange,
+    normalize_account_number,
+    normalize_email,
+)
 from dsr_pipeline.connectors.users import UsersConnector
 from dsr_pipeline.db import transaction
 from dsr_pipeline.inventory import load_inventory
 from dsr_pipeline.lifecycle import IllegalTransition, transition
 from dsr_pipeline.requests import get_request
+from dsr_pipeline.store_changes import load_changes
 from dsr_pipeline.timeutil import format_utc
 
 METHOD = "email_plus_account_number"
@@ -29,10 +35,13 @@ _SUMMARIES = {
 }
 
 
-def account_number_for(email: str) -> str | None:
-    """The account number on file for an email, or None."""
+def account_number_for(email: str, changes: Sequence[StoreChange] = ()) -> str | None:
+    """The account number on file for an email, or None.
 
-    for row in UsersConnector(load_inventory()).rows():
+    A deleted or minimized account has no email left, so it is not on file.
+    """
+
+    for row in UsersConnector(load_inventory(), changes).rows():
         if normalize_email(row["email"]) == normalize_email(email):
             return row["account_number"]
     return None
@@ -67,7 +76,7 @@ def check_identity(
         elif request["status"] != "identity_pending":
             raise IllegalTransition(f"{request['status']} is not waiting for an identity check")
 
-        on_file = account_number_for(request["requester_email"])
+        on_file = account_number_for(request["requester_email"], load_changes(conn))
         if on_file is None:
             reason = "no_account"
         elif normalize_account_number(on_file) != submitted:

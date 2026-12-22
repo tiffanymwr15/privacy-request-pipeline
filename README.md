@@ -8,17 +8,23 @@ Synthetic data only. This project does not use real personal data, and it does n
 
 ## Status
 
-Milestone 2: a request can be recorded, identity-checked, and searched for across four data stores, from the command line or a local web page. Every step goes in an append-only audit log. Fulfillment, deletion exemptions, letters, and the reporting dashboard are not built yet.
+Milestone 3: a request can go from intake to close. Access builds a package. Deletion applies written exemption rules. Opt-out turns off sale and sharing. Every letter needs a second person's approval before it is sent. Every step goes in an append-only audit log. The local web page covers intake through discovery. Fulfillment and letters are command line only for now. The reporting dashboard is not built yet.
 
-Counting rules and the internal SLO numbers are in [docs/SLO_POLICY.md](docs/SLO_POLICY.md). The four synthetic stores are described in [docs/DATA_INVENTORY.md](docs/DATA_INVENTORY.md).
+Counting rules and the internal SLO numbers are in [docs/SLO_POLICY.md](docs/SLO_POLICY.md). The four synthetic stores are described in [docs/DATA_INVENTORY.md](docs/DATA_INVENTORY.md). The rules for keeping records after a deletion request are in [docs/DELETION_EXEMPTIONS.md](docs/DELETION_EXEMPTIONS.md).
 
 ## What happens to a request
 
 1. **Intake.** Records the request, its legal and internal deadlines, its owner, and the first audit event. The region can suggest a jurisdiction, but a person has to confirm it.
 2. **Identity check.** Access and deletion need the email and account number to match one account. The account number is compared and then dropped. Only pass or fail is saved. An opt-out skips this step.
 3. **Discovery.** Searches all four stores. If one store cannot be searched, nothing is saved, so a partial search never looks finished.
+4. **Fulfillment.**
+   - Access writes a package to `outbox/`, as JSON plus a readable summary. For each store, it quotes the inventory's purposes, sources, recipients, and retention.
+   - Deletion deletes what no rule covers. An automatic rule keeps the rest and records why. A fraud signal is never kept automatically. The request is escalated, and nothing is deleted until a privacy lead decides.
+   - Opt-out sets the sale and share flags and logs which partner would be told. Nothing is sent.
+5. **Letters.** Acknowledgment, extension, fulfillment, and denial letters come from templates. The person who drafts a letter cannot approve it. Approval writes it to `outbox/` and marks it sent.
+6. **Close.** A request closes as fulfilled or partially fulfilled after its fulfillment letter is sent, or as denied after a denial letter with reasons is sent.
 
-Verification never moves a legal deadline, and a denied request cannot be closed without an approved letter.
+Verification never moves a legal deadline. An extension moves it only when the extension notice is approved by the notice deadline, and only for request types that allow one. The committed files in `data/synthetic/` are never edited. Deletions and opt-outs are recorded in the database and applied when a store is read.
 
 ## Time to fix problems is built in
 
@@ -56,9 +62,13 @@ Or use the command line. Alex Rivera is a synthetic person who is in all four st
 .venv\Scripts\python -m dsr_pipeline.cli intake --type access --jurisdiction ccpa_cpra --email alex.rivera@fabledesk.example --name "Alex Rivera (synthetic)" --account-number FD-10042 --owner privacy-ops --operator demo
 .venv\Scripts\python -m dsr_pipeline.cli list
 .venv\Scripts\python -m dsr_pipeline.cli discover DSR-2026-0001 --operator demo
+.venv\Scripts\python -m dsr_pipeline.cli fulfill DSR-2026-0001 --operator demo
+.venv\Scripts\python -m dsr_pipeline.cli draft-letter DSR-2026-0001 --type fulfillment --operator demo
+.venv\Scripts\python -m dsr_pipeline.cli approve-letter 1 --operator reviewer
+.venv\Scripts\python -m dsr_pipeline.cli close DSR-2026-0001 --operator demo
 .venv\Scripts\python -m dsr_pipeline.cli show DSR-2026-0001
 ```
 
-Use the reference that `intake` prints if yours is different. Requests are saved in `dsr.db`, which is not committed. Delete that file to start over.
+Use the reference and letter number that the commands print if yours are different. Requests are saved in `dsr.db`, and packages and letters go to `outbox/`. Neither is committed. Delete both to start over. The escalated-deletion example is in [docs/DELETION_EXEMPTIONS.md](docs/DELETION_EXEMPTIONS.md).
 
 The web pages have no sign-in and only listen on your own computer. The operator name is typed, not proven. A production version would need real accounts and roles.

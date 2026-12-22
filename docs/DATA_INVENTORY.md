@@ -23,7 +23,9 @@ Region values (`US-CA`, `DE`, `CA-ON`, and so on) are hints. They do not pick th
 | Support tickets | `data/synthetic/support_tickets.csv` | support_content | The ticket desk |
 | Marketing list | `data/synthetic/marketing_list.csv` | marketing | The mailing and advertising list |
 
-Alex Rivera (synthetic), `alex.rivera@fabledesk.example`, account `FD-10042`, is in all four stores. Riley Chen is only in the account directory. Lane Prospect is only on the marketing list and has no account number. Morgan Ellis has an open ticket (`TCK-5002`) whose service request is not finished. Avery Shah has `fraud_signal` set, which a later exemption rule can evaluate. Those rows are fixtures for the fulfillment milestone. Nothing is deleted or suppressed by this inventory.
+Alex Rivera (synthetic), `alex.rivera@fabledesk.example`, account `FD-10042`, is in all four stores. Riley Chen is only in the account directory. Lane Prospect is only on the marketing list and has no account number. Morgan Ellis has an open ticket (`TCK-5002`) whose service request is not finished. Casey Moreno has only an account and an open ticket (`TCK-5006`). Avery Shah has `fraud_signal` set. The [deletion exemptions](DELETION_EXEMPTIONS.md) use these rows as worked examples.
+
+These files are never edited. Deletion and opt-out are recorded in the `store_changes` table of the request database, and every read of a store applies them. Delete `dsr.db` and the stores are back to the files.
 
 ## Categories, purposes, and recipients
 
@@ -51,4 +53,4 @@ These windows are Fabledesk policy for the fiction. They are not statutory reten
 
 ## What this inventory is not
 
-It is not a live record of processing, and it is not synced to a production system. Access packages in a later milestone should quote these purposes, categories, recipients, and retention lines instead of free-typed disclosures.
+It is not a live record of processing, and it is not synced to a production system. Access packages quote these purposes, categories, sources, recipients, and retention lines from `config/inventory.yaml`, not free-typed disclosures.

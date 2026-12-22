@@ -1,0 +1,12 @@
+Dear {{ name }},
+
+We received your {{ request_phrase }} on {{ received_on }}. We need more time to answer it.
+
+Why: {{ reason }}
+
+We will respond by {{ extended_due_on }}. The original date was {{ legal_due_on }}.
+{% if jurisdiction == "pipeda" %}
+
+You have the right to complain to the Privacy Commissioner of Canada about this extension.
+{% endif %}
+{% include "_footer.txt" %}

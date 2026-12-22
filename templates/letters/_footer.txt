@@ -1,0 +1,5 @@
+
+Fabledesk Privacy Operations
+Reference: {{ ref }}
+
+Fabledesk is a fictional company. This letter was produced by a demo pipeline from synthetic data and was not mailed.

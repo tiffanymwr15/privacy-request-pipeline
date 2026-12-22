@@ -1,0 +1,10 @@
+{% for item in retained %}
+
+Rule {{ item.rule_id }}, {{ item.rule_name }}:
+{% for store in item.stores %}
+- {{ store.name }}: {{ store.count }} record{{ "s" if store.count != 1 else "" }}
+{% endfor %}
+{{ item.rationale }}
+Basis: {{ item.basis }}
+Kept until: {{ item.retain_until }}
+{% endfor %}

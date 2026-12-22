@@ -1,0 +1,39 @@
+# Fabledesk deletion exemptions. docs/DELETION_EXEMPTIONS.md is the readable version.
+#
+# These are company rules for a fictional company. Each rule names the source
+# it rests on, per jurisdiction. The wording is Fabledesk's summary, not
+# statutory text.
+#
+# Rules are checked in this order, and the first match wins.
+# decision: automatic   the record is kept without asking anyone.
+# decision: privacy_lead  nothing is kept until a named person decides,
+#                         and the request is flagged as escalated.
+# keep: all, or a list of fields. Fields not listed are cleared.
+# when: a condition coded in src/dsr_pipeline/exemptions.py.
+
+rules:
+  - id: EX-SERVICE
+    name: Open service request
+    stores: [users, tickets]
+    when: open_ticket
+    decision: automatic
+    keep: all
+    retain_until: "The open ticket closes. A new deletion request can then remove these records."
+    rationale: "The requester has an open support ticket. Fabledesk needs that ticket, and the account it belongs to, until the service request is finished."
+    basis:
+      ccpa_cpra: "Cal. Civ. Code § 1798.105(d)(1): keep what is needed to provide a good or service the consumer requested."
+      gdpr: "GDPR Art. 17(1)(a) applies once the data are no longer necessary for their purpose. They are still necessary while the service request is open."
+      pipeda: "PIPEDA Schedule 1, Principle 4.5.3: destroy personal information once it is no longer required for the identified purpose."
+
+  - id: EX-SECURITY
+    name: Fraud signal on the account
+    stores: [users]
+    when: fraud_signal
+    decision: privacy_lead
+    keep: [account_number, fraud_signal]
+    retain_until: "12 months after the decision. This window is Fabledesk policy, not a statute. Expiry is not automated in this demo."
+    rationale: "The account carries a fraud signal. Keeping only the account number and the flag lets security challenge the account if it is used again. The name, email, and everything else in the row are cleared."
+    basis:
+      ccpa_cpra: "Cal. Civ. Code § 1798.105(d)(2): keep what is reasonably necessary and proportionate to help ensure security and integrity. Proportionate is a judgment, so a person decides."
+      gdpr: "GDPR Art. 17(3) has no security exception. Keeping the flag depends on legitimate grounds that a privacy lead weighs against the request."
+      pipeda: "PIPEDA Schedule 1, Principle 4.5: keep personal information only as long as needed for the identified purpose. How long is a judgment, so a person decides."
