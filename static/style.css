@@ -104,6 +104,14 @@ details form { display: grid; gap: var(--space-md); padding-block: var(--space-x
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: var(--space-lg); }
 .group > button { grid-column: 2; justify-self: start; }
 
+/* Dashboard */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-md) var(--space-lg); margin-bottom: var(--space-2xl); }
+.metrics div { padding-top: var(--space-sm); border-top: 1px solid var(--line); }
+.metrics dt { color: var(--muted); font-size: 0.875rem; }
+.metrics dd { font-size: 1.5rem; font-weight: 600; }
+.hand-check, section[aria-label="Needs attention"], section[aria-label="Queue"] { margin-bottom: var(--space-2xl); }
+.hand-check h2, section[aria-label="Needs attention"] h2, section[aria-label="Queue"] h2 { margin-bottom: var(--space-sm); }
+
 /* Tables */
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: var(--space-sm) var(--space-md) var(--space-sm) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

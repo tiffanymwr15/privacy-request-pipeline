@@ -8,9 +8,12 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from dsr_pipeline.audit_export import write_audit_export
 from dsr_pipeline.db import default_db_path, open_db
 from dsr_pipeline.discovery import DiscoveryError, run_discovery
 from dsr_pipeline.display import days_left_text, label, request_dates
+from dsr_pipeline.metrics import dashboard_payload, format_report, parse_as_of
+from dsr_pipeline.seed import seed_requests
 from dsr_pipeline.fulfillment import (
     complete_request,
     deny_request,
@@ -208,6 +211,30 @@ def _list(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     return 0
 
 
+def _seed(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    refs = seed_requests(conn, as_of=parse_as_of(args.as_of), outbox=args.outbox)
+    print(f"Seeded {len(refs)} synthetic requests.")
+    print(f"Hand-check request: {refs[0]}")
+    return 0
+
+
+def _report(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    text = format_report(dashboard_payload(conn, as_of=parse_as_of(args.as_of)))
+    print(text, end="")
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        print(f"Wrote {args.out}", file=sys.stderr)
+    return 0
+
+
+def _export_audit(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    path = args.out or (repo_root() / "outbox" / "audit-export.json")
+    payload = write_audit_export(conn, path)
+    print(f"Wrote {payload['event_count']} audit events to {path}")
+    return 0
+
+
 def _show(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
     request = find_by_ref(conn, args.ref)
     _print_request(conn, request)
@@ -331,6 +358,16 @@ def _parser() -> argparse.ArgumentParser:
     _command(commands, "list", _list, "list every request")
     show = _command(commands, "show", _show, "show one request and its history")
     show.add_argument("ref")
+
+    seed = _command(commands, "seed", _seed, "load 30 synthetic requests")
+    seed.add_argument("--as-of", help="YYYY-MM-DD, default today")
+
+    report = _command(commands, "report", _report, "print aging and SLO metrics")
+    report.add_argument("--as-of", help="YYYY-MM-DD, default today")
+    report.add_argument("--out", type=Path, help="also write the report to this file")
+
+    export = _command(commands, "export-audit", _export_audit, "write the audit log to JSON")
+    export.add_argument("--out", type=Path, help="JSON file, default outbox/audit-export.json")
     return parser
 
 

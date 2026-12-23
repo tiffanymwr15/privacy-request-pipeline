@@ -38,6 +38,10 @@ def list_events(conn: sqlite3.Connection, request_id: int) -> list[sqlite3.Row]:
     ).fetchall()
 
 
+def list_all_events(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    return conn.execute("SELECT * FROM audit_events ORDER BY id").fetchall()
+
+
 def list_discoveries(conn: sqlite3.Connection, request_id: int) -> list[sqlite3.Row]:
     return conn.execute(
         "SELECT * FROM discoveries WHERE request_id = ? ORDER BY id", (request_id,)

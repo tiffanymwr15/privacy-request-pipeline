@@ -1,0 +1,90 @@
+Fabledesk privacy request report
+As of 2026-12-22 (America/New_York).
+Synthetic data only.
+
+Requests: 30  open: 19  closed: 11
+
+By status
+  closed               11
+  fulfilling           1
+  identity_failed      2
+  identity_pending     4
+  pending_review       12
+
+By type
+  access               15
+  deletion             8
+  opt_out              7
+
+By law
+  ccpa_cpra            12
+  gdpr                 10
+  pipeda               8
+
+Aging of open requests (days left on the legal due date)
+  overdue              1
+  0-7 days             2
+  8-14 days            0
+  15-30 days           10
+  31+ days             6
+
+Internal completion SLO (access and deletion)
+  closed inside the buffer: 7 of 7
+  rate: 100.0%  target: 90%
+
+Acknowledgment SLO breaches: 2
+  DSR-2026-0002  identity_pending  ack due 2026-12-16
+  DSR-2026-0009  identity_failed  ack due 2026-12-21
+
+Completion SLO breaches: 3
+  DSR-2026-0015  internal due 2026-12-12  legal due 2026-12-17
+  DSR-2026-0003  internal due 2026-12-19  legal due 2026-12-24  still inside the legal deadline
+  DSR-2026-0006  internal due 2026-12-21  legal due 2026-12-26  still inside the legal deadline
+
+Privacy-lead escalations: 1
+  DSR-2026-0004  deletion  pending_review
+
+Deadline escalations still open: 3
+  DSR-2026-0015  -5 days left
+  DSR-2026-0003  2 days left
+  DSR-2026-0006  4 days left
+
+PIPEDA deemed refusals: 1
+  DSR-2026-0015  legal due 2026-12-17
+
+Hand check
+  DSR-2026-0001 received 2026-12-01, legal due 2027-01-15, 24 days left.
+  CCPA/CPRA access: receipt date is day 0, legal due is 45 calendar days later. Received 21 days before the as-of date leaves 24 days.
+
+Queue
+Reference      Type       Law         Status             Legal due    Internal     Days left
+DSR-2026-0015  access     pipeda      pending_review     2026-12-17   2026-12-12   -5
+DSR-2026-0003  access     ccpa_cpra   pending_review     2026-12-24   2026-12-19   2
+DSR-2026-0006  access     gdpr        pending_review     2026-12-26   2026-12-21   4
+DSR-2026-0018  access     gdpr        closed             2027-01-04   2026-12-30   closed
+DSR-2026-0019  access     pipeda      closed             2027-01-05   2026-12-31   closed
+DSR-2026-0022  opt_out    ccpa_cpra   closed             2027-01-05   2026-12-18   closed
+DSR-2026-0020  deletion   gdpr        closed             2027-01-08   2027-01-03   closed
+DSR-2026-0024  deletion   pipeda      closed             2027-01-08   2027-01-03   closed
+DSR-2026-0026  opt_out    ccpa_cpra   closed             2027-01-08   2026-12-23   closed
+DSR-2026-0016  deletion   gdpr        pending_review     2027-03-10   2027-03-05   78
+DSR-2026-0023  opt_out    gdpr        closed             2027-01-11   2026-12-18   closed
+DSR-2026-0002  access     gdpr        identity_pending   2027-01-12   2027-01-07   21
+DSR-2026-0008  opt_out    ccpa_cpra   pending_review     2027-01-12   2026-12-28   21
+DSR-2026-0011  deletion   pipeda      pending_review     2027-01-13   2027-01-08   22
+DSR-2026-0030  opt_out    pipeda      closed             2027-01-13   2026-12-21   closed
+DSR-2026-0001  access     ccpa_cpra   pending_review     2027-01-15   2027-01-10   24
+DSR-2026-0014  access     gdpr        fulfilling         2027-01-15   2027-01-10   24
+DSR-2026-0005  access     pipeda      pending_review     2027-01-16   2027-01-11   25
+DSR-2026-0017  access     ccpa_cpra   closed             2027-01-16   2027-01-11   closed
+DSR-2026-0025  access     ccpa_cpra   closed             2027-01-17   2027-01-12   closed
+DSR-2026-0027  deletion   gdpr        identity_failed    2027-01-18   2027-01-13   27
+DSR-2026-0012  opt_out    gdpr        pending_review     2027-01-19   2026-12-28   28
+DSR-2026-0013  opt_out    pipeda      pending_review     2027-01-19   2026-12-28   28
+DSR-2026-0028  access     pipeda      identity_pending   2027-01-19   2027-01-14   28
+DSR-2026-0021  deletion   ccpa_cpra   closed             2027-01-21   2027-01-16   closed
+DSR-2026-0029  access     gdpr        identity_pending   2027-01-22   2027-01-17   31
+DSR-2026-0009  access     ccpa_cpra   identity_failed    2027-01-30   2027-01-25   39
+DSR-2026-0007  deletion   ccpa_cpra   pending_review     2027-02-01   2027-01-27   41
+DSR-2026-0004  deletion   ccpa_cpra   pending_review     2027-02-02   2027-01-28   42
+DSR-2026-0010  access     ccpa_cpra   identity_pending   2027-02-04   2027-01-30   44

@@ -6,9 +6,11 @@ Synthetic data only. This project does not use real personal data, and it does n
 
 ![Demo: an access request fails its identity check, passes on the second try, and a search finds six records across four data stores.](docs/demo/preview.gif)
 
+![Dashboard of 30 seeded requests, with acknowledgment and completion SLO breaches, the escalated deletion, and 24 days left on the hand-check request.](docs/demo/dashboard.png)
+
 ## Status
 
-Milestone 3: a request can go from intake to close. Access builds a package. Deletion applies written exemption rules. Opt-out turns off sale and sharing. Every letter needs a second person's approval before it is sent. Every step goes in an append-only audit log. The local web pages cover intake through close, and flag records that may contain PHI. The reporting dashboard is not built yet.
+Milestone 4: a request can go from intake to close, and the queue can be seeded, counted, and exported. Access builds a package. Deletion applies written exemption rules. Opt-out turns off sale and sharing. Every letter needs a second person's approval before it is sent. Every step goes in an append-only audit log. The local web pages cover intake through close, flag records that may contain PHI, and show a dashboard of legal due dates, internal due dates, and days remaining as three separate fields.
 
 Counting rules and the internal SLO numbers are in [docs/SLO_POLICY.md](docs/SLO_POLICY.md). The four synthetic stores are described in [docs/DATA_INVENTORY.md](docs/DATA_INVENTORY.md). The rules for keeping records after a deletion request are in [docs/DELETION_EXEMPTIONS.md](docs/DELETION_EXEMPTIONS.md).
 
@@ -50,7 +52,18 @@ py -3.13 -m venv .venv
 .venv\Scripts\python scripts\print_sample_deadlines.py
 ```
 
-Open the web pages at http://127.0.0.1:5000:
+Seed 30 synthetic requests, then open the dashboard at http://127.0.0.1:5000/dashboard:
+
+```text
+.venv\Scripts\python -m dsr_pipeline.cli seed --as-of 2026-12-22
+.venv\Scripts\python -m dsr_pipeline.app
+.venv\Scripts\python -m dsr_pipeline.cli report --as-of 2026-12-22
+.venv\Scripts\python -m dsr_pipeline.cli export-audit
+```
+
+The sample report from that seed is in [docs/sample-report.txt](docs/sample-report.txt). `DSR-2026-0001` is a CCPA/CPRA access request received on 1 December 2026. Receipt is day 0, so 45 calendar days later is 15 January 2027. On 22 December 2026 that is 24 days left. The same figures are at `/api/dashboard`. The audit log download is at `/audit.json`.
+
+Open the other web pages at http://127.0.0.1:5000:
 
 ```text
 .venv\Scripts\python -m dsr_pipeline.app
