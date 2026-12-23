@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block main %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="lead">As of {{ dash.as_of | day }}. Legal due, internal due, and days left stay separate.</p>
+  </div>
+  <a class="button" href="{{ url_for('audit_download') }}">Export audit log</a>
+</div>
+
+{% if dash.request_count %}
+<dl class="metrics">
+  <div><dt>Requests</dt><dd>{{ dash.request_count }}</dd></div>
+  <div><dt>Open</dt><dd>{{ dash.open_count }}</dd></div>
+  <div><dt>Closed</dt><dd>{{ dash.closed_count }}</dd></div>
+  <div><dt>Ack SLO breaches</dt><dd>{{ dash.ack_slo_breaches | length }}</dd></div>
+  <div><dt>Completion SLO breaches</dt><dd>{{ dash.completion_slo_breaches | length }}</dd></div>
+  <div><dt>Privacy-lead escalations</dt><dd>{{ dash.privacy_lead_escalations | length }}</dd></div>
+</dl>
+
+{% if dash.hand_check %}
+<section class="hand-check" aria-label="Hand check">
+  <h2>Hand check</h2>
+  <p>
+    <a href="{{ url_for('detail', ref=dash.hand_check.ref) }}">{{ dash.hand_check.ref }}</a>
+    was received {{ dash.hand_check.received_on | day }}.
+    Legal due {{ dash.hand_check.legal_due_on | day }}.
+    <strong>{{ dash.hand_check.days_left }} days left</strong>.
+  </p>
+  <p class="hint">{{ dash.hand_check.note }}</p>
+</section>
+{% endif %}
+
+<section aria-label="Needs attention">
+  <h2>Needs attention</h2>
+  {% if dash.ack_slo_breaches or dash.completion_slo_breaches or dash.privacy_lead_escalations or dash.deemed_refusals %}
+  <ul class="history">
+    {% for row in dash.ack_slo_breaches %}
+    <li><a href="{{ url_for('detail', ref=row.ref) }}">{{ row.ref }}</a> missed the acknowledgment SLO. Internal ack due {{ row.slo_ack_due_on | day }}.</li>
+    {% endfor %}
+    {% for row in dash.completion_slo_breaches %}
+    <li>
+      <a href="{{ url_for('detail', ref=row.ref) }}">{{ row.ref }}</a>
+      missed the completion SLO. Internal due {{ row.slo_due_on | day }}. Legal due {{ row.legal_due_on | day }}.
+      {% if row.slo_missed_inside_legal %}Still inside the legal deadline.{% endif %}
+    </li>
+    {% endfor %}
+    {% for row in dash.privacy_lead_escalations %}
+    <li><a href="{{ url_for('detail', ref=row.ref) }}">{{ row.ref }}</a> is waiting on a privacy lead. {{ row.request_type | label }}.</li>
+    {% endfor %}
+    {% for row in dash.deemed_refusals %}
+    <li><a href="{{ url_for('detail', ref=row.ref) }}">{{ row.ref }}</a> is a PIPEDA deemed refusal. Legal due {{ row.legal_due_on | day }}.</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="lead">Nothing is past an internal target, and no deletion is waiting on a privacy lead.</p>
+  {% endif %}
+</section>
+
+<section aria-label="Queue">
+  <h2>Queue</h2>
+  <table class="stacks" role="table">
+    <thead role="rowgroup"><tr role="row">
+      {% for heading in ("Reference", "Days left", "Type", "Law", "Status", "Internal due", "Legal due", "Flags") %}<th role="columnheader" scope="col">{{ heading }}</th>{% endfor %}
+    </tr></thead>
+    <tbody role="rowgroup">
+    {% for row in dash.requests %}
+      <tr role="row">
+        <td role="cell" data-label="Reference"><a href="{{ url_for('detail', ref=row.ref) }}">{{ row.ref }}</a></td>
+        <td role="cell" data-label="Days left" class="strong">{{ "Closed" if row.closed else row.days_left | days_left | capitalize }}</td>
+        <td role="cell" data-label="Type">{{ row.request_type | label }}</td>
+        <td role="cell" data-label="Law">{{ row.jurisdiction | label }}</td>
+        <td role="cell" data-label="Status">{{ row.status | label }}</td>
+        <td role="cell" data-label="Internal due" class="date">{{ row.slo_due_on | day }}</td>
+        <td role="cell" data-label="Legal due" class="date">{{ row.legal_due_on | day }}</td>
+        <td role="cell" data-label="Flags">
+          {% if row.privacy_lead_escalated %}Privacy lead. {% endif %}
+          {% if row.ack_slo_breached %}Ack SLO. {% endif %}
+          {% if row.completion_slo_breached %}Completion SLO. {% endif %}
+          {% if row.deemed_refusal %}Deemed refusal. {% endif %}
+          {% if row.extended %}Extended.{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<p class="hint">JSON for this page is at <a href="{{ url_for('api_dashboard') }}">/api/dashboard</a>.</p>
+{% else %}
+<p class="lead">No requests yet. Seed the 30 synthetic requests, or record one.</p>
+<p><a class="button" href="{{ url_for('intake_form') }}">New request</a></p>
+{% endif %}
+{% endblock %}

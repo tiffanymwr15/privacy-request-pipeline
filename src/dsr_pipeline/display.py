@@ -66,7 +66,9 @@ def days_left_phrase(days: int) -> str:
     return f"{-days} {unit} overdue" if days < 0 else f"{days} {unit} left"
 
 
-def day_text(value: date) -> str:
+def day_text(value: date | str) -> str:
+    if isinstance(value, str):
+        value = date.fromisoformat(value)
     return f"{value:%b} {value.day}, {value.year}"
 
 

@@ -16,6 +16,7 @@ from flask import (
     current_app,
     flash,
     g,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -23,8 +24,10 @@ from flask import (
     url_for,
 )
 
+from dsr_pipeline.audit_export import export_audit
 from dsr_pipeline.db import default_db_path, open_db
 from dsr_pipeline.discovery import DiscoveryError, run_discovery
+from dsr_pipeline.metrics import dashboard_payload, parse_as_of
 from dsr_pipeline.display import (
     day_text,
     days_left_phrase,
@@ -113,6 +116,26 @@ def create_app(db_path: str | Path | None = None, outbox: str | Path | None = No
         now = utc_now()
         rows = [(row, request_dates(row, now=now)) for row in list_requests(_db())]
         return render_template("index.html", rows=rows)
+
+    @app.get("/dashboard")
+    def dashboard():
+        payload = dashboard_payload(_db(), as_of=_as_of_from_request())
+        return render_template("dashboard.html", dash=payload)
+
+    @app.get("/api/dashboard")
+    def api_dashboard():
+        return jsonify(dashboard_payload(_db(), as_of=_as_of_from_request()))
+
+    @app.get("/api/audit")
+    def api_audit():
+        return jsonify(export_audit(_db()))
+
+    @app.get("/audit.json")
+    def audit_download():
+        payload = export_audit(_db())
+        response = jsonify(payload)
+        response.headers["Content-Disposition"] = "attachment; filename=audit-export.json"
+        return response
 
     @app.get("/intake")
     def intake_form():
@@ -297,6 +320,13 @@ def _sentence(exc: Exception) -> str:
     return text[:1].upper() + text[1:].rstrip(".") + "."
 
 
+def _as_of_from_request():
+    try:
+        return parse_as_of(request.args.get("as_of"))
+    except ValueError:
+        abort(400, "as_of must be a date like 2026-12-22.")
+
+
 def _detail_page(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
     events = list_events(conn, row["id"])
     discoveries = list_discoveries(conn, row["id"])
@@ -475,3 +505,7 @@ def _reject_on_request(
 ) -> None:
     _letter_on_request(conn, row, letter_id)
     reject_letter(conn, letter_id, actor=actor, at=utc_now(), reason=reason)
+
+
+if __name__ == "__main__":
+    create_app().run(host="127.0.0.1", port=5000, debug=False)
